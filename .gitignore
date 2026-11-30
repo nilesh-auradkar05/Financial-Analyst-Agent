@@ -228,6 +228,7 @@ quicktest-bedrock.py
 docs/access-check-ans.txt
 probe_bedrock_access.py
 quicktest-bedrock.py
+commands.txt
 
 # Custom folders
 data/
