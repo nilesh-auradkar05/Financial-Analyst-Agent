@@ -415,7 +415,7 @@ async def test_the_sec_client_parser_returns_sections_longer_than_50000_characte
     for item, name in PARSED_NAMES.items():
         content = filing.sections[name].content
         assert len(content) > 50_000, name
-        assert content.rstrip().endswith(texts[item].rsplit(" ", 1)[1]), name
+        assert texts[item] in content, name
 
 
 # --- the cap is visible ----------------------------------------------------------------------
