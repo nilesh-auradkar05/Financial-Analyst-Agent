@@ -299,7 +299,7 @@ def extract_latest_10k_with_edgartools(
 
     normalized_ticker = ticker.upper().strip()
     company = company_cls(normalized_ticker)
-    filing = company.get_filings(form="10-K").latest()
+    filing = company.get_filings(form="10-K", amendments=False).latest()
 
     if filing is None:
         raise ValueError(f"No latest 10-K found for {normalized_ticker}")
@@ -321,7 +321,7 @@ def extract_latest_10k_with_edgartools(
             sections[section_name] = EdgarToolsSection(
                 name=section_name,
                 item=item,
-                content=content[:50_000],
+                content=content,
             )
 
     missing = [name for name in _SECTION_ITEMS if name not in sections]
@@ -346,7 +346,7 @@ def extract_latest_10k_with_edgartools(
                     sections[section_name] = EdgarToolsSection(
                         name=section_name,
                         item=_SECTION_ITEMS[section_name],
-                        content=fallback_content[:50_000],
+                        content=fallback_content,
                     )
 
     if not sections:

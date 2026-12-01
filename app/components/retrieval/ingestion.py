@@ -31,9 +31,11 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langsmith import get_current_run_tree
 from loguru import logger
 
 from app.cache import filing_results
+from app.components.retrieval.embeddings import estimate_tokens
 from app.components.retrieval.sections import (
     DEFAULT_SECTIONS,
     CanonicalSection,
@@ -46,6 +48,7 @@ from app.components.retrieval.vector_store import (
     SearchFilters,
     get_vector_store,
 )
+from app.config import settings
 from app.observability.langsmith import app_traceable, mark_trace_failed
 from app.services.tools.sec_filings_tool import Filing, get_latest_10k
 
@@ -58,6 +61,7 @@ class BuildDocumentsResult:
     sections_requested: list[str] = field(default_factory=list)
     sections_found: list[str] = field(default_factory=list)
     sections_skipped: list[str] = field(default_factory=list)
+    section_caps: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -190,6 +194,9 @@ def build_index_documents(
     documents: list[IndexDocument] = []
     sections_found: list[str] = []
     sections_skipped: list[str] = []
+    section_caps: list[dict[str, Any]] = []
+    cap_tokens = settings.embedding.input_token_limit * 95 // 100
+    cap_chars = cap_tokens * 4
 
     for descriptor in requested_descriptors:
         resolved = available_sections.get(descriptor.key)
@@ -205,14 +212,28 @@ def build_index_documents(
             sections_skipped.append(descriptor.key)
             continue
 
-        chunks = [
-            chunk.strip() for chunk in text_splitter.split_text(cleaned_text) if chunk.strip()
-        ]
+        kept_text = cleaned_text[:cap_chars]
+        chunks = [chunk.strip() for chunk in text_splitter.split_text(kept_text) if chunk.strip()]
         if not chunks:
             sections_skipped.append(descriptor.key)
             continue
 
         sections_found.append(descriptor.key)
+        cap = {
+            "section_key": descriptor.key,
+            "chars": len(cleaned_text),
+            "estimated_tokens": estimate_tokens(cleaned_text),
+            "cap_tokens": cap_tokens,
+            "kept_chars": len(kept_text),
+            "capped": len(kept_text) < len(cleaned_text),
+        }
+        section_caps.append(cap)
+        logger.log(
+            "WARNING" if cap["capped"] else "INFO",
+            f"Section cap {ticker} {accession_number} {descriptor.key}: "
+            f"chars={cap['chars']} estimated_tokens={cap['estimated_tokens']} "
+            f"cap_tokens={cap_tokens} kept_chars={cap['kept_chars']} capped={cap['capped']}",
+        )
         parent_section_id = f"{document_id}:{descriptor.key}"
 
         for chunk_idx, chunk_txt in enumerate(chunks):
@@ -248,6 +269,7 @@ def build_index_documents(
         sections_requested=requested_keys,
         sections_found=sections_found,
         sections_skipped=sections_skipped,
+        section_caps=section_caps,
     )
 
 
@@ -315,6 +337,8 @@ def ingest_filing(
             logger.info(f"Deleted {deleted} existing chunks")
 
     build_result = build_index_documents(filing=filing, sections=sections)
+    if run := get_current_run_tree():
+        run.metadata.update(section_caps=build_result.section_caps)
 
     if not build_result.documents:
         return IngestionResult(

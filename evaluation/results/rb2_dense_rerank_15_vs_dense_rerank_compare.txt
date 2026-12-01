@@ -1,0 +1,36 @@
+Baseline:  evaluation/results/rb2_foundry-cohere-embed-v5-fast_opensearch_dense_rerank_retrieval_anchored_benchmark_v2.json
+Candidate: evaluation/results/rb2_foundry-cohere-embed-v5-fast_opensearch_dense_rerank_15_retrieval_anchored_benchmark_v2.json
+Fixture:   retrieval_anchored_benchmark_v2
+Axis:      retrieval_method
+
+Quality metrics at K=5, paired by case_id
+metric | baseline | candidate | paired_delta | relative_delta | wins/ties/losses | 95% CI | n
+-------|----------|-----------|--------------|----------------|------------------|--------|---
+pass | 0.9886 | 0.9318 | -0.0568 | -5.75% | 0/83/5 | [-0.1136, -0.0114] | 88
+recall | 0.9413 | 0.8826 | -0.0587 | -6.24% | 1/78/9 | [-0.1080, -0.0170] | 88
+precision | 0.2545 | 0.2341 | -0.0205 | -8.04% | 1/78/9 | [-0.0364, -0.0068] | 88
+mrr | 0.8545 | 0.8261 | -0.0284 | -3.32% | 2/81/5 | [-0.0672, +0.0028] | 88
+ndcg | 0.7607 | 0.7228 | -0.0379 | -4.99% | 3/76/9 | [-0.0717, -0.0093] | 88
+section_recall | 1.0000 | 0.9886 | -0.0114 | -1.14% | 0/87/1 | [-0.0341, +0.0000] | 88
+keyword_hit_rate | 0.9933 | 0.9400 | -0.0533 | -5.37% | 0/70/5 | [-0.1067, -0.0133] | 75
+miss_rate | 0.0114 | 0.0682 | +0.0568 | +500.00% | 0/83/5 | [+0.0114, +0.1136] | 88
+
+Quality metrics at K=10, paired by case_id
+metric | baseline | candidate | paired_delta | relative_delta | wins/ties/losses | 95% CI | n
+-------|----------|-----------|--------------|----------------|------------------|--------|---
+pass | 0.9886 | 0.9432 | -0.0455 | -4.60% | 1/82/5 | [-0.1023, +0.0000] | 88
+recall | 0.9470 | 0.8883 | -0.0587 | -6.20% | 1/78/9 | [-0.1080, -0.0170] | 88
+precision | 0.1284 | 0.1182 | -0.0102 | -7.96% | 1/78/9 | [-0.0182, -0.0034] | 88
+mrr | 0.8545 | 0.8274 | -0.0271 | -3.18% | 3/80/5 | [-0.0663, +0.0044] | 88
+ndcg | 0.7622 | 0.7241 | -0.0382 | -5.01% | 4/75/9 | [-0.0719, -0.0099] | 88
+section_recall | 1.0000 | 0.9886 | -0.0114 | -1.14% | 0/87/1 | [-0.0341, +0.0000] | 88
+keyword_hit_rate | 0.9933 | 0.9400 | -0.0533 | -5.37% | 0/70/5 | [-0.1067, -0.0133] | 75
+miss_rate | 0.0114 | 0.0568 | +0.0455 | +400.00% | 1/82/5 | [+0.0000, +0.1023] | 88
+
+Latency (ms), paired by case_id
+metric | baseline | candidate | paired_delta | relative_delta | wins/ties/losses | 95% CI | n
+-------|----------|-----------|--------------|----------------|------------------|--------|---
+latency_cold_ms | 26269.4789 | 4386.8079 | -21882.6710 | -83.30% | 84/0/4 | [-24467.8423, -19282.5068] | 88
+latency_warm_ms | 3846.3163 | 4113.5775 | +267.2612 | +6.95% | 63/0/25 | [-456.9421, +1046.9807] | 88
+
+shared=88 baseline_only=0 candidate_only=0

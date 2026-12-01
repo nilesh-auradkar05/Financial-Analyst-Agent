@@ -191,6 +191,7 @@ AZURE_FOUNDRY_MODEL=
 EMBEDDING_PROVIDER=foundry_cohere   # or bedrock | azure_openai (these two need MODEL and DIMENSIONS)
 EMBEDDING_MODEL=                    # e.g. cohere.embed-v4:0, amazon.titan-embed-text-v2:0, embed-3-small
 EMBEDDING_DIMENSIONS=               # 1024 for every cloud arm
+EMBEDDING_INPUT_TOKEN_LIMIT=        # model input token limit (default 128000; required for bedrock | azure_openai)
 
 # Vector store
 OPENSEARCH_URL=http://localhost:19200   # local OpenSearch container; omit for the full Docker stack

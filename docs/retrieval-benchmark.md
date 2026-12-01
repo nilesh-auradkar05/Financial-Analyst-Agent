@@ -297,3 +297,12 @@ The embedding model is a comparison axis like any other, under the same single-a
 - Result files carry fixture version; comparator requires a match.
 - Source-section cache is versioned by accession and section path.
 - `embedding_model` is recorded in fixture and result files; mismatched embedding identifiers invalidate backend comparison.
+
+### 10.1 Corpus and fixture v2 (REBENCH, owner 2026-12-01, declared before any run)
+
+- **Why:** the v1 corpus (`alpha-evidence:0.1.0`) holds sections cut at 50,000 characters (ADR-0004 update note 2026-12-01). A baseline on it cannot be the reference for slices built on whole filings.
+- **Release:** `alpha-evidence:0.2.0`, pinned as `retrieval_corpus`; the `evidence` pointer stays on 0.1.0 (owner). Same accession numbers and the same news, quote and sentiment snapshots; the three 10-Ks re-extracted whole by the app's extractor (edgartools 5.59.1). 532 -> 687 chunks. Only the three `risk_factors` sections were cut in 0.1.0; seven other sections differ slightly between the two extractions.
+- **Fixture:** `retrieval_anchored_benchmark_v2` = the 75 v1 cases unchanged plus 13 owner-provided cases on the recovered Risk Factors text (17 anchors); 88 cases, 155 anchors, every anchor whole in one chunk. The source-section cache is rebuilt in place (§6); v1 still validates against it.
+- **Runs:** AOSS index `sec_filings_bench_alpha_evidence_0_2_0__foundry-cohere-cohere-embed-v5-fast-1024` at `1x`, K = 10: `dense`, `dense_rerank` (pool 50, the reference ceiling), `dense_rerank_15` (the reference for FR.1), the 50-deep dense pool with §7a diagnostics of `dense_rerank_15`, and the app filings workload.
+- **Comparisons (§8, `--strict-case-ids`):** `dense_rerank_15` vs `dense_rerank`, the only axis being the pool. Reported per group as description: the 75 carried-over cases and the 13 recovered cases.
+- **Not compared:** v1 results against v2 results. Corpus, fixture version and seven sections' extraction all differ, so a difference has no single cause.

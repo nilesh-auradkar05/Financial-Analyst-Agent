@@ -58,19 +58,13 @@ Segment Operating Performance
 
 The following table shows net sales by reportable segment for 2025, 2024 and 2023 (dollars in millions):
 
-2025Change2024Change2023
-
-Americas$178,353 7 %$167,045 3 %$162,560 
-
-Europe111,032 10 %101,328 7 %94,294 
-
-Greater China64,377 (4)%66,952 (8)%72,559 
-
-Japan28,703 15 %25,052 3 %24,257 
-
-Rest of Asia Pacific33,696 10 %30,658 4 %29,615 
-
-Total net sales$416,161 6 %$391,035 2 %$383,285 
+2025 Change 2024 Change 2023
+Americas $ 178,353 7% $ 167,045 3% $ 162,560
+Europe 111,032 10% 101,328 7% 94,294
+Greater China 64,377 (4)% 66,952 (8)% 72,559
+Japan 28,703 15% 25,052 3% 24,257
+Rest of Asia Pacific 33,696 10% 30,658 4% 29,615
+Total net sales $ 416,161 6% $ 391,035 2% $ 383,285
 
 Americas
 
@@ -98,21 +92,13 @@ Products and Services Performance
 
 The following table shows net sales by category for 2025, 2024 and 2023 (dollars in millions):
 
-2025Change2024Change2023
-
-iPhone$209,586 4 %$201,183 — %$200,583 
-
-Mac33,708 12 %29,984 2 %29,357 
-
-iPad28,023 5 %26,694 (6)%28,300 
-
-Wearables, Home and Accessories35,686 (4)%37,005 (7)%39,845 
-
-Services (1)
-
-109,158 14 %96,169 13 %85,200 
-
-Total net sales$416,161 6 %$391,035 2 %$383,285 
+2025 Change 2024 Change 2023
+iPhone $ 209,586 4% $ 201,183 —% $ 200,583
+Mac 33,708 12% 29,984 2% 29,357
+iPad 28,023 5% 26,694 (6)% 28,300
+Wearables, Home and Accessories 35,686 (4)% 37,005 (7)% 39,845
+Services (1) 109,158 14% 96,169 13% 85,200
+Total net sales $ 416,161 6% $ 391,035 2% $ 383,285
 
 (1)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products.
 
@@ -142,23 +128,16 @@ Gross Margin
 
 Products and Services gross margin and gross margin percentage for 2025, 2024 and 2023 were as follows (dollars in millions):
 
-202520242023
-
+2025 2024 2023
 Gross margin:
-
-Products$112,887 $109,633 $108,803 
-
-Services82,314 71,050 60,345 
-
-Total gross margin$195,201 $180,683 $169,148 
+Products $112,887 $109,633 $108,803
+Services 82,314 71,050 60,345
+Total gross margin $195,201 $180,683 $169,148
 
 Gross margin percentage:
-
-Products36.8%37.2%36.5%
-
-Services75.4%73.9%70.8%
-
-Total gross margin percentage46.9%46.2%44.1%
+Products 36.8% 37.2% 36.5%
+Services 75.4% 73.9% 70.8%
+Total gross margin percentage 46.9% 46.2% 44.1%
 
 Products Gross Margin
 
@@ -178,19 +157,13 @@ Operating Expenses
 
 Operating expenses for 2025, 2024 and 2023 were as follows (dollars in millions):
 
-2025Change2024Change2023
-
-Research and development$34,550 10 %$31,370 5 %$29,915 
-
-Percentage of total net sales8%8%8%
-
-Selling, general and administrative$27,601 6 %$26,097 5 %$24,932 
-
-Percentage of total net sales7%7%7%
-
-Total operating expenses$62,151 8 %$57,467 5 %$54,847 
-
-Percentage of total net sales15%15%14%
+2025 Change 2024 Change 2023
+Research and development $ 34,550 10% $ 31,370 5% $ 29,915
+Percentage of total net sales 8 % 8 % 8 %
+Selling, general and administrative $ 27,601 6% $ 26,097 5% $ 24,932
+Percentage of total net sales 7 % 7 % 7 %
+Total operating expenses $ 62,151 8% $ 57,467 5% $ 54,847
+Percentage of total net sales 15 % 15 % 14 %
 
 Research and Development
 
@@ -206,13 +179,10 @@ Provision for Income Taxes
 
 Provision for income taxes, effective tax rate and statutory federal income tax rate for 2025, 2024 and 2023 were as follows (dollars in millions):
 
-202520242023
-
-Provision for income taxes$20,719 $29,749 $16,741 
-
-Effective tax rate15.6%24.1%14.7%
-
-Statutory federal income tax rate21%21%21%
+2025 2024 2023
+Provision for income taxes $ 20,719 $ 29,749 $ 16,741
+Effective tax rate 15.6 % 24.1 % 14.7 %
+Statutory federal income tax rate 21 % 21 % 21 %
 
 The Company’s effective tax rate for 2025 was lower than the statutory federal income tax rate primarily due to a lower effective tax rate on foreign earnings, including the impact of changes in unrecognized tax benefits, the impact of the U.S. federal R&D credit, and tax benefits from share-based compensation, partially offset by a change in valuation allowance and state income taxes.
 

@@ -44,23 +44,15 @@ Refer to “Item 1A. Risk Factors – Risks Related to Regulatory, Legal, Our St
 
 Fiscal Year 2026 Summary
 
- Year Ended
-
- Jan 25, 2026Jan 26, 2025Change
-
+Year Ended
+Jan 25, 2026 Jan 26, 2025 Change
 ($ in millions, except per share data)
-
-Revenue$215,938 $130,497 Up 65%
-
-Gross margin71.1 %75.0 %-3.9 pts
-
-Operating expenses$23,076 $16,405 Up 41%
-
-Operating income$130,387 $81,453 Up 60%
-
-Net income$120,067 $72,880 Up 65%
-
-Net income per diluted share$4.90 $2.94 Up 67%
+Revenue $215,938 $130,497 Up 65%
+Gross margin 71.1% 75.0% -3.9 pts
+Operating expenses $23,076 $16,405 Up 41%
+Operating income $130,387 $81,453 Up 60%
+Net income $120,067 $72,880 Up 65%
+Net income per diluted share $4.90 $2.94 Up 67%
 
 Revenue for fiscal year 2026 was $215.9 billion, up 65% from a year ago.
 
@@ -131,76 +123,44 @@ A discussion regarding our financial condition and results of operations for fis
 The following table sets forth, for the periods indicated, certain items in our Consolidated Statements of Income expressed as a percentage of revenue.
 
 Year Ended
-
- Jan 25, 2026Jan 26, 2025
-
-Revenue100.0 %100.0 %
-
-Cost of revenue28.9 25.0 
-
-Gross profit71.1 75.0 
-
-Operating expenses 
-
-Research and development8.6 9.9 
-
-Sales, general and administrative2.1 2.7 
-
-Total operating expenses10.7 12.6 
-
-Operating income60.4 62.4 
-
-Interest income1.1 1.4 
-
-Interest expense(0.1)(0.2)
-
-Other income, net
-
-4.2 0.8 
-
-Total other income, net
-
-5.2 2.0 
-
-Income before income tax65.5 64.4 
-
-Income tax expense9.9 8.6 
-
-Net income55.6 %55.8 %
+Jan 25, 2026 Jan 26, 2025
+Revenue 100.0 % 100.0%
+Cost of revenue 28.9 25.0
+Gross profit 71.1 75.0
+Operating expenses
+Research and development 8.6 9.9
+Sales, general and administrative 2.1 2.7
+Total operating expenses 10.7 12.6
+Operating income 60.4 62.4
+Interest income 1.1 1.4
+Interest expense (0.1) (0.2)
+Other income, net 4.2 0.8
+Total other income, net 5.2 2.0
+Income before income tax 65.5 64.4
+Income tax expense 9.9 8.6
+Net income 55.6 % 55.8%
 
 Reportable Segments
 
 Revenue by Reportable Segments
 
 Year Ended
-
-Jan 25, 2026Jan 26, 2025$Change%Change
-
+Jan 25, 2026 Jan 26, 2025 $ %
+Change Change
 ($ in millions)
-
-Compute & Networking
-
-$193,479 $116,193 $77,286 67 %
-
-Graphics22,459 14,304 8,155 57 %
-
-Total$215,938 $130,497 $85,441 65 %
+Compute & Networking $ 193,479 $116,193 $77,286 67%
+Graphics 22,459 14,304 8,155 57%
+Total $ 215,938 $130,497 $85,441 65%
 
 Operating Income by Reportable Segments
 
 Year Ended
-
-Jan 25, 2026Jan 26, 2025$Change%Change
-
+Jan 25, 2026 Jan 26, 2025 $ %
+Change Change
 ($ in millions)
-
-Compute & Networking
-
-$130,141 $82,875 $47,266 57 %
-
-Graphics9,156 5,085 4,071 80 %
-
-Total$139,297 $87,960 $51,337 58 %
+Compute & Networking $ 130,141 $82,875 $47,266 57%
+Graphics 9,156 5,085 4,071 80%
+Total $ 139,297 $87,960 $51,337 58%
 
 Compute & Networking revenue – The year over year increase was driven by the major platform shifts – accelerated computing and AI. Revenue from Data Center computing grew 59% driven by demand for our Blackwell computing platform. Revenue from Data Center networking grew 142% driven by the introduction and continued ramp of NVLink compute fabric for GB200 and GB300 systems and the growth of Ethernet and InfiniBand platforms.
 
@@ -234,17 +194,13 @@ Provisions for inventory and excess inventory purchase obligations totaled $7.2 
 
 Operating Expenses
 
- Year Ended
-
- Jan 25, 2026Jan 26, 2025$Change%Change
-
- ($ in millions)
-
-Research and development$18,497 $12,914 $5,583 43 %
-
-Sales, general and administrative4,579 3,491 1,088 31 %
-
-Total operating expenses$23,076 $16,405 $6,671 41 %
+Year Ended
+Jan 25, 2026 Jan 26, 2025 $ %
+Change Change
+($ in millions)
+Research and development $ 18,497 $12,914 $5,583 43%
+Sales, general and administrative 4,579 3,491 1,088 31%
+Total operating expenses $ 23,076 $16,405 $6,671 41%
 
 The increases in research and development expenses for fiscal year 2026 were driven by a 29% increase in compensation and benefits expense, including stock-based compensation, reflecting employee growth and compensation increases and a 79% increase in compute and infrastructure.
 
@@ -254,23 +210,14 @@ The increases in sales, general and administrative expenses for fiscal year 2026
 
 Total Other Income, Net
 
- Year Ended
-
- Jan 25, 2026Jan 26, 2025$Change
-
- ($ in millions)
-
-Interest income$2,300 $1,786 $514 
-
-Interest expense(259)(247)(12)
-
-Other income, net
-
-9,022 1,034 7,988 
-
-Total other income, net
-
-$11,063 $2,573 $8,490 
+Year Ended
+Jan 25, 2026 Jan 26, 2025 $
+Change
+($ in millions)
+Interest income $ 2,300 $ 1,786 $ 514
+Interest expense (259) (247) (12)
+Other income, net 9,022 1,034 7,988
+Total other income, net $ 11,063 $ 2,573 $ 8,490
 
 The increase in interest income was primarily due to growth in cash, cash equivalents, and debt securities.
 
@@ -294,29 +241,20 @@ Refer to Note 13 of the Notes to the Consolidated Financial Statements in Part I
 
 Liquidity and Capital Resources
 
- Jan 25, 2026Jan 26, 2025
-
- (In millions)
-
-Cash and cash equivalents$10,605 $8,589 
-
-Marketable securities51,951 34,621 
-
-Cash, cash equivalents, and marketable securities$62,556 $43,210 
+Jan 25, 2026 Jan 26, 2025
+(In millions)
+Cash and cash equivalents $ 10,605 $8,589
+Marketable securities 51,951 34,621
+Cash, cash equivalents, and marketable securities $ 62,556 $43,210
 
 42
 
- Year Ended
-
-Jan 25, 2026Jan 26, 2025
-
- (In millions)
-
-Net cash provided by operating activities$102,718 $64,089 
-
-Net cash used in investing activities$(52,228)$(20,421)
-
-Net cash used in financing activities$(48,474)$(42,359)
+Year Ended
+Jan 25, 2026 Jan 26, 2025
+(In millions)
+Net cash provided by operating activities $ 102,718 $ 64,089
+Net cash used in investing activities $ (52,228) $ (20,421)
+Net cash used in financing activities $ (48,474) $ (42,359)
 
 Our fixed income security investments include highly rated, diversified investment types and credit exposures with shorter maturities.
 
@@ -350,27 +288,16 @@ Outstanding Indebtedness and Commercial Paper Program
 
 Our aggregate debt maturities as of January 25, 2026, by year payable, are as follows:
 
- Jan 25, 2026
-
- (In millions)
-
-Due in one year$1,000 
-
-Due in one to five years2,750 
-
-Due in five to ten years1,250 
-
-Due in greater than ten years3,500 
-
-Unamortized debt discount and issuance costs(32)
-
-Net carrying amount
-
-$8,468 
-
-Less short-term portion999 
-
-Total long-term portion$7,469 
+Jan 25, 2026
+(In millions)
+Due in one year $ 1,000
+Due in one to five years 2,750
+Due in five to ten years 1,250
+Due in greater than ten years 3,500
+Unamortized debt discount and issuance costs (32)
+Net carrying amount $ 8,468
+Less short-term portion 999
+Total long-term portion $ 7,469
 
 In January 2026, we increased the amount of our commercial paper program, pursuant to which we may issue unsecured commercial paper notes from time to time or all at once up to $25.0 billion. As of January 25, 2026, no commercial paper was outstanding. We will continue to evaluate issuing commercial paper as a component of our overall liquidity strategy. 
 
