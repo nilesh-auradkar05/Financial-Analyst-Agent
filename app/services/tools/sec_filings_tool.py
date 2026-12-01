@@ -370,7 +370,7 @@ class SECClient:
             if name not in sections or len(content) > len(sections[name].content):
                 sections[name] = FilingSection(
                     name=name,
-                    content=content[:50000],
+                    content=content,
                 )
 
         return sections

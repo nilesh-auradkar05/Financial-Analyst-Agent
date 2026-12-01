@@ -150,6 +150,7 @@ class EmbeddingSettings(BaseSettings):
            EMBEDDING_PROVIDER: foundry_cohere | bedrock | azure_openai
            EMBEDDING_MODEL: model id, or the Azure deployment name (required for bedrock and azure_openai)
            EMBEDDING_DIMENSIONS: vector size (required for bedrock and azure_openai)
+           EMBEDDING_INPUT_TOKEN_LIMIT: model input token limit (required for bedrock and azure_openai)
     """
 
     model_config = SettingsConfigDict(
@@ -164,6 +165,9 @@ class EmbeddingSettings(BaseSettings):
     )
     model: str = Field(default="cohere-embed-v5-fast", validation_alias="EMBEDDING_MODEL")
     dimensions: int = Field(default=1024, gt=0, validation_alias="EMBEDDING_DIMENSIONS")
+    input_token_limit: int = Field(
+        default=128_000, gt=0, validation_alias="EMBEDDING_INPUT_TOKEN_LIMIT"
+    )
 
     @model_validator(mode="after")
     def _cloud_arm_is_complete(self) -> "EmbeddingSettings":
@@ -173,6 +177,10 @@ class EmbeddingSettings(BaseSettings):
             if "dimensions" not in self.model_fields_set:
                 raise ValueError(
                     f"EMBEDDING_DIMENSIONS is required for EMBEDDING_PROVIDER={self.provider}"
+                )
+            if "input_token_limit" not in self.model_fields_set:
+                raise ValueError(
+                    f"EMBEDDING_INPUT_TOKEN_LIMIT is required for EMBEDDING_PROVIDER={self.provider}"
                 )
         return self
 
