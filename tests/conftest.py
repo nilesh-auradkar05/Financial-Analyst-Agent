@@ -265,7 +265,7 @@ def embedding_arm_configured(monkeypatch):
 
     from app.config import Settings, settings
 
-    for name in ("EMBEDDING_PROVIDER", "EMBEDDING_MODEL", "EMBEDDING_DIMENSIONS"):
+    for name in ("EMBEDDING_PROVIDER", "EMBEDDING_MODEL", "EMBEDDING_DIMENSIONS", "EMBEDDING_INPUT_TOKEN_LIMIT"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(settings, "embedding", Settings(_env_file=None).embedding)
     monkeypatch.setattr(settings.llm, "azure_openai_endpoint", "https://embedding.invalid")
@@ -285,7 +285,7 @@ def foundry_embed(monkeypatch, fake_clock):
     from tests.embedding_arms import AZURE_API_KEY
     from tests.unit.fake_embeddings import FakeEmbeddingProviders
 
-    for name in ("EMBEDDING_PROVIDER", "EMBEDDING_MODEL", "EMBEDDING_DIMENSIONS"):
+    for name in ("EMBEDDING_PROVIDER", "EMBEDDING_MODEL", "EMBEDDING_DIMENSIONS", "EMBEDDING_INPUT_TOKEN_LIMIT"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(settings, "embedding", Settings(_env_file=None).embedding)
     server = FakeEmbeddingProviders(fake_clock).start()

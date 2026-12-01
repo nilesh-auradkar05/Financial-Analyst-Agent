@@ -351,6 +351,7 @@ def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> pytest.MonkeyPatch:
             "EMBEDDING_PROVIDER": "bedrock",
             "EMBEDDING_MODEL": FakeEmbedder.model,
             "EMBEDDING_DIMENSIONS": str(FakeEmbedder.dimension),
+            "EMBEDDING_INPUT_TOKEN_LIMIT": "8192",
         },
     )
     for name in (

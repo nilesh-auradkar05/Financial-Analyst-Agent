@@ -49,6 +49,7 @@ def settings_describe_the_fake_embedder(monkeypatch: pytest.MonkeyPatch, tmp_pat
             "EMBEDDING_PROVIDER": "bedrock",
             "EMBEDDING_MODEL": FakeEmbedder.model,
             "EMBEDDING_DIMENSIONS": str(FakeEmbedder.dimension),
+            "EMBEDDING_INPUT_TOKEN_LIMIT": "8192",
         },
     )
 

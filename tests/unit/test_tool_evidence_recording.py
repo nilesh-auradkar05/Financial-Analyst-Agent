@@ -102,7 +102,7 @@ def test_sec_extractor_records_filing_snapshot_only_when_enabled(monkeypatch, tm
         def __init__(self, ticker: str) -> None:
             self.ticker = ticker
 
-        def get_filings(self, form: str):
+        def get_filings(self, form: str, amendments: bool = True):
             return SimpleNamespace(latest=lambda: fake_filing)
 
     fake_filing = SimpleNamespace(

@@ -234,6 +234,48 @@ REJECTED_SETTINGS = [
         AZURE_SMALL, {}, ("EMBEDDING_DIMENSIONS",), "EMBEDDING_DIMENSIONS", id="azure-no-dimensions"
     ),
     pytest.param(
+        BEDROCK_COHERE,
+        {},
+        ("EMBEDDING_INPUT_TOKEN_LIMIT",),
+        "EMBEDDING_INPUT_TOKEN_LIMIT",
+        id="bedrock-no-input-token-limit",
+    ),
+    pytest.param(
+        AZURE_SMALL,
+        {},
+        ("EMBEDDING_INPUT_TOKEN_LIMIT",),
+        "EMBEDDING_INPUT_TOKEN_LIMIT",
+        id="azure-no-input-token-limit",
+    ),
+    pytest.param(
+        BEDROCK_TITAN,
+        {"EMBEDDING_INPUT_TOKEN_LIMIT": "0"},
+        (),
+        "EMBEDDING_INPUT_TOKEN_LIMIT",
+        id="zero-input-token-limit",
+    ),
+    pytest.param(
+        AZURE_SMALL,
+        {"EMBEDDING_INPUT_TOKEN_LIMIT": "-8191"},
+        (),
+        "EMBEDDING_INPUT_TOKEN_LIMIT",
+        id="negative-input-token-limit",
+    ),
+    pytest.param(
+        BEDROCK_TITAN,
+        {"EMBEDDING_INPUT_TOKEN_LIMIT": "large"},
+        (),
+        "EMBEDDING_INPUT_TOKEN_LIMIT",
+        id="non-numeric-input-token-limit",
+    ),
+    pytest.param(
+        FOUNDRY_COHERE,
+        {"EMBEDDING_INPUT_TOKEN_LIMIT": "0"},
+        (),
+        "EMBEDDING_INPUT_TOKEN_LIMIT",
+        id="foundry-zero-input-token-limit",
+    ),
+    pytest.param(
         AZURE_SMALL, {}, ("AZURE_OPENAI_ENDPOINT",), "AZURE_OPENAI_ENDPOINT", id="azure-no-endpoint"
     ),
     pytest.param(AZURE_SMALL, {}, ("AZURE_API_KEY",), "AZURE_API_KEY", id="azure-no-key"),
