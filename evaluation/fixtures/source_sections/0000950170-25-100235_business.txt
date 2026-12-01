@@ -306,53 +306,14 @@ For a description of the risks we face related to regulatory matters, refer to R
 
 Our executive officers as of July 30, 2025 were as follows:
 
- Name
-
- Age
-
- Position with the Company
-
- Satya Nadella
-
- 57
-
- Chairman and Chief Executive Officer
-
- Judson B. Althoff
-
- 52
-
- Executive Vice President and Chief Commercial Officer
-
- Amy L. Coleman
-
- 53
-
- Executive Vice President and Chief Human Resources Officer
-
- Kathleen T. Hogan
-
- 59
-
- Executive Vice President, Office of Strategy and Transformation 
-
- Amy E. Hood
-
- 53
-
- Executive Vice President and Chief Financial Officer
-
- Takeshi Numoto
-
- 54
-
- Executive Vice President and Chief Marketing Officer
-
- Bradford L. Smith
-
- 66
-
- Vice Chair and President
+ Name Age Position with the Company
+Satya Nadella 57 Chairman and Chief Executive Officer
+Judson B. Althoff 52 Executive Vice President and Chief Commercial Officer
+Amy L. Coleman 53 Executive Vice President and Chief Human Resources Officer
+Kathleen T. Hogan 59 Executive Vice President, Office of Strategy and Transformation
+Amy E. Hood 53 Executive Vice President and Chief Financial Officer
+Takeshi Numoto 54 Executive Vice President and Chief Marketing Officer
+Bradford L. Smith 66 Vice Chair and President
 
 Mr. Nadella was appointed Chairman of the Board in June 2021 and Chief Executive Officer in February 2014. He served as Executive Vice President, Cloud and Enterprise from July 2013 until that time. From 2011 to 2013, Mr. Nadella served as President, Server and Tools. From 2009 to 2011, he was Senior Vice President, Online Services Division. From 2008 to 2009, he was Senior Vice President, Search, Portal, and Advertising. Since joining Microsoft in 1992, Mr. Nadella’s roles also included Vice President of the Business Division.
 

@@ -70,119 +70,39 @@ Commercial
 
 Our commercial business primarily consists of Server products and cloud services, Microsoft 365 Commercial products and cloud services, the commercial portion of LinkedIn, Dynamics products and cloud services, and Enterprise and partner services. Our commercial metrics allow management and investors to assess the overall health of our commercial business and include leading indicators of future performance.
 
- Commercial remaining performance obligation 
-
- Commercial portion of revenue allocated to remaining performance obligations, which includes unearned revenue and amounts that will be invoiced and recognized as revenue in future periods
-
- Microsoft Cloud revenue and revenue growth
-
- Revenue from Microsoft 365 Commercial cloud, Azure and other cloud services, the commercial portion of LinkedIn, and Dynamics 365
-
- Microsoft Cloud gross margin percentage
-
- Gross margin percentage for our Microsoft Cloud business 
+ Commercial remaining performance obligation Commercial portion of revenue allocated to remaining performance obligations, which includes unearned revenue and amounts that will be invoiced and recognized as revenue in future periods
+Microsoft Cloud revenue and revenue growth Revenue from Microsoft 365 Commercial cloud, Azure and other cloud services, the commercial portion of LinkedIn, and Dynamics 365
+Microsoft Cloud gross margin percentage Gross margin percentage for our Microsoft Cloud business
 
 Productivity and Business Processes and Intelligent Cloud
 
 Metrics related to our Productivity and Business Processes and Intelligent Cloud segments assess the health of our core businesses within these segments. The metrics primarily reflect growth across our cloud services.
 
- Microsoft 365 Commercial cloud revenue growth
-
- Revenue from Microsoft 365 Commercial subscriptions, comprising Microsoft 365 Commercial, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Microsoft Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot
-
- Microsoft 365 Commercial seat growth
-
- The number of Microsoft 365 Commercial seats at end of period where seats are paid users covered by a Microsoft 365 Commercial subscription
-
- Microsoft 365 Consumer cloud revenue growth
-
- Revenue from Microsoft 365 Consumer subscriptions and other consumer services
-
- Microsoft 365 Consumer subscribers
-
- The number of Microsoft 365 Consumer subscribers at end of period
-
- LinkedIn revenue growth
-
- Revenue from LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions
-
- Dynamics 365 revenue growth
-
- Revenue from Dynamics 365, including a set of intelligent, cloud-based applications across ERP, CRM, Power Apps, and Power Automate
-
- Azure and other cloud services revenue growth
-
- Revenue from Azure and other cloud services, including cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings, and other cloud services
+ Microsoft 365 Commercial cloud revenue growth Revenue from Microsoft 365 Commercial subscriptions, comprising Microsoft 365 Commercial, Enterprise Mobility + Security, the cloud portion of Windows Commercial, the per-user portion of Power BI, Exchange, SharePoint, Microsoft Teams, Microsoft 365 Security and Compliance, and Microsoft 365 Copilot
+Microsoft 365 Commercial seat growth The number of Microsoft 365 Commercial seats at end of period where seats are paid users covered by a Microsoft 365 Commercial subscription
+Microsoft 365 Consumer cloud revenue growth Revenue from Microsoft 365 Consumer subscriptions and other consumer services
+Microsoft 365 Consumer subscribers The number of Microsoft 365 Consumer subscribers at end of period
+LinkedIn revenue growth Revenue from LinkedIn, including Talent Solutions, Marketing Solutions, Premium Subscriptions, and Sales Solutions
+Dynamics 365 revenue growth Revenue from Dynamics 365, including a set of intelligent, cloud-based applications across ERP, CRM, Power Apps, and Power Automate
+Azure and other cloud services revenue growth Revenue from Azure and other cloud services, including cloud and AI consumption-based services, GitHub cloud services, Nuance Healthcare cloud services, virtual desktop offerings, and other cloud services
 
  More Personal Computing
 
 Metrics related to our More Personal Computing segment assess the performance of our key consumer businesses.
 
- Windows OEM and Devices revenue growth
-
- Revenue from sales of Windows Pro and non-Pro licenses sold through the OEM channel and sales of first-party Devices, including Surface and PC accessories
-
- Xbox content and services revenue growth 
-
- Revenue from Xbox content and services, comprising first- and third-party content (including games and in-game content), Xbox Game Pass and other subscriptions, Xbox Cloud Gaming, advertising, and other cloud services
-
- Search and news advertising revenue (ex TAC) growth
-
- Revenue from search and news advertising excluding traffic acquisition costs (“TAC”) paid to Bing Ads network publishers and news partners
+ Windows OEM and Devices revenue growth Revenue from sales of Windows Pro and non-Pro licenses sold through the OEM channel and sales of first-party Devices, including Surface and PC accessories
+Xbox content and services revenue growth Revenue from Xbox content and services, comprising first- and third-party content (including games and in-game content), Xbox Game Pass and other subscriptions, Xbox Cloud Gaming, advertising, and other cloud services
+Search and news advertising revenue (ex TAC) growth Revenue from search and news advertising excluding traffic acquisition costs (“TAC”) paid to Bing Ads network publishers and news partners
 
 SUMMARY RESULTS OF OPERATIONS
 
- (In millions, except percentages and per share amounts)
-
- 2025
-
- 2024
-
- PercentageChange 
-
- Revenue
-
- $
-
- 281,724
-
- $
-
- 245,122
-
- 15%
-
- Gross margin
-
- 193,893
-
- 171,008
-
- 13%
-
- Operating income
-
- 128,528
-
- 109,433
-
- 17%
-
- Net income
-
- 101,832
-
- 88,136
-
- 16%
-
- Diluted earnings per share
-
- 13.64
-
- 11.80
-
- 16%
+ (In millions, except percentages and per share amounts) 2025 2024 Percentage
+Change
+Revenue $ 281,724 $ 245,122 15%
+Gross margin 193,893 171,008 13%
+Operating income 128,528 109,433 17%
+Net income 101,832 88,136 16%
+Diluted earnings per share 13.64 11.80 16%
 
 Fiscal Year 2025 Compared with Fiscal Year 2024
 
@@ -202,181 +122,28 @@ Operating income increased $19.1 billion or 17% with growth across each of our s
 
  SEGMENT RESULTS OF OPERATIONS
 
- (In millions, except percentages)
-
- 2025
-
- 2024
-
- PercentageChange 
-
- Productivity and Business Processes
-
- Revenue
-
- $ 
-
- 120,810
-
- $
-
- 106,820
-
- 13%
-
- Cost of revenue
-
- 22,422
-
- 19,611
-
- 14%
-
- Operating expenses
-
- 28,615
-
- 27,548
-
- 4%
-
- Operating Income
-
- $
-
- 69,773
-
- $
-
- 59,661
-
- 17%
-
- Intelligent Cloud
-
- Revenue
-
- $
-
- 106,265
-
- $
-
- 87,464
-
- 21%
-
- Cost of revenue
-
- 40,171
-
- 29,611
-
- 36%
-
- Operating expenses
-
- 21,505
-
- 20,040
-
- 7%
-
- Operating Income
-
- $
-
- 44,589
-
- $
-
- 37,813
-
- 18%
-
- More Personal Computing
-
- Revenue
-
- $
-
- 54,649
-
- $
-
- 50,838
-
- 7%
-
- Cost of revenue
-
- 25,238
-
- 24,892
-
- 1%
-
- Operating expenses
-
- 15,245
-
- 13,987
-
- 9%
-
- Operating Income
-
- $
-
- 14,166
-
- $
-
- 11,959
-
- 18%
-
- Total
-
- Revenue
-
- $
-
- 281,724
-
- $
-
- 245,122
-
- 15%
-
- Cost of revenue
-
- 87,831
-
- 74,114
-
- 19%
-
- Operating expenses
-
- 65,365
-
- 61,575
-
- 6%
-
- Operating Income
-
- $
-
- 128,528
-
- $
-
- 109,433
-
- 17%
+ (In millions, except percentages) 2025 2024 Percentage
+Change
+Productivity and Business Processes
+Revenue $ 120,810 $ 106,820 13%
+Cost of revenue 22,422 19,611 14%
+Operating expenses 28,615 27,548 4%
+Operating Income $ 69,773 $ 59,661 17%
+Intelligent Cloud
+Revenue $ 106,265 $ 87,464 21%
+Cost of revenue 40,171 29,611 36%
+Operating expenses 21,505 20,040 7%
+Operating Income $ 44,589 $ 37,813 18%
+More Personal Computing
+Revenue $ 54,649 $ 50,838 7%
+Cost of revenue 25,238 24,892 1%
+Operating expenses 15,245 13,987 9%
+Operating Income $ 14,166 $ 11,959 18%
+Total
+Revenue $ 281,724 $ 245,122 15%
+Cost of revenue 87,831 74,114 19%
+Operating expenses 65,365 61,575 6%
+Operating Income $ 128,528 $ 109,433 17%
 
 Reportable Segments
 
@@ -440,33 +207,10 @@ OPERATING EXPENSES
 
 Research and Development
 
- (In millions, except percentages)
-
- 2025
-
- 2024
-
- PercentageChange
-
- Research and development
-
- $
-
- 32,488
-
- $
-
- 29,510
-
- 10%
-
- As a percent of revenue
-
- 12%
-
- 12%
-
- 0ppt
+ (In millions, except percentages) 2025 2024 Percentage
+Change
+Research and development $ 32,488 $ 29,510 10%
+As a percent of revenue 12% 12% 0ppt
 
 Research and development expenses include payroll, employee benefits, stock-based compensation expense, and other headcount-related expenses associated with product development. Research and development expenses also include technology development costs, including AI training and other infrastructure costs, third-party development and programming costs, and the amortization of purchased software code and services content.
 
@@ -476,33 +220,10 @@ Research and development expenses increased $3.0 billion or 10% driven by invest
 
 Sales and Marketing
 
- (In millions, except percentages)
-
- 2025
-
- 2024
-
- PercentageChange
-
- Sales and marketing
-
- $
-
- 25,654
-
- $
-
- 24,456
-
- 5%
-
- As a percent of revenue
-
- 9%
-
- 10%
-
- (1)ppt
+ (In millions, except percentages) 2025 2024 Percentage
+Change
+Sales and marketing $ 25,654 $ 24,456 5%
+As a percent of revenue 9% 10% (1)ppt
 
 Sales and marketing expenses include payroll, employee benefits, stock-based compensation expense, and other headcount-related expenses associated with sales and marketing personnel, and the costs of advertising, promotions, trade shows, seminars, and other programs.
 
@@ -512,33 +233,10 @@ Sales and marketing expenses increased $1.2 billion or 5% driven by investments 
 
 General and Administrative
 
- (In millions, except percentages)
-
- 2025
-
- 2024
-
- PercentageChange 
-
- General and administrative
-
- $
-
- 7,223
-
- $
-
- 7,609
-
- (5)%
-
- As a percent of revenue
-
- 3%
-
- 3%
-
- 0ppt
+ (In millions, except percentages) 2025 2024 Percentage
+Change
+General and administrative $ 7,223 $ 7,609 (5)%
+As a percent of revenue 3% 3% 0ppt
 
 General and administrative expenses include payroll, employee benefits, stock-based compensation expense, employee severance expense incurred as part of a corporate program, and other headcount-related expenses associated with finance, legal, facilities, certain human resources and other administrative personnel, certain taxes, and legal and other administrative fees.
 
@@ -551,84 +249,14 @@ OTHER INCOME (EXPENSE), NET
 The components of other income (expense), net were as follows: 
 
  (In millions)
-
- Year Ended June 30,
-
- 2025
-
- 2024
-
- Interest and dividends income
-
- $
-
- 2,647
-
- $
-
- 3,157
-
- Interest expense
-
- (2,385
-
- )
-
- (2,935
-
- )
-
- Net recognized losses on investments
-
- (349
-
- )
-
- (118
-
- ) 
-
- Net losses on derivatives
-
- (260
-
- )
-
- (187
-
- )
-
- Net gains (losses) on foreign currency remeasurements
-
- 171
-
- (244
-
- )
-
- Other, net
-
- (4,725
-
- )
-
- (1,319
-
- )
-
- Total
-
- $
-
- (4,901
-
- )
-
- $
-
- (1,646
-
- ) 
+Year Ended June 30, 2025 2024
+Interest and dividends income $2,647 $3,157
+Interest expense (2,385) (2,935)
+Net recognized losses on investments (349) (118)
+Net losses on derivatives (260) (187)
+Net gains (losses) on foreign currency remeasurements 171 (244)
+Other, net (4,725) (1,319)
+Total $(4,901) $(1,646)
 
 We use derivative instruments to manage risks related to foreign currencies, interest rates, equity prices, and credit; to enhance investment returns; and to facilitate portfolio diversification. Gains and losses from changes in fair values of derivatives that are not designated as hedging instruments are primarily recognized in other income (expense), net.
 
@@ -685,36 +313,13 @@ Unearned revenue comprises mainly unearned revenue related to volume licensing p
 The following table outlines the expected future recognition of unearned revenue as of June 30, 2025:
 
  (In millions)
-
- Three Months Ending
-
- September 30, 2025
-
- $
-
- 25,191
-
- December 31, 2025
-
- 19,733
-
- March 31, 2026
-
- 13,742
-
- June 30, 2026
-
- 5,889
-
- Thereafter
-
- 2,710
-
- Total
-
- $
-
- 67,265
+Three Months Ending
+September 30, 2025 $25,191
+December 31, 2025 19,733
+March 31, 2026 13,742
+June 30, 2026 5,889
+Thereafter 2,710
+Total $67,265
 
 If our customers choose to license cloud-based versions of our products and services rather than licensing transaction-based products and services, the associated revenue will shift from being recognized at the time of the transaction to being recognized over the subscription period or upon consumption, as applicable. Refer to Note 12 – Unearned Revenue of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).
 
@@ -724,75 +329,14 @@ Contractual Obligations
 
 The following table summarizes the payments due by fiscal year for our outstanding contractual obligations as of June 30, 2025:
 
- (In millions)
-
- 2026
-
- Thereafter
-
- Total
-
- Long-term debt: (a)
-
- Principal payments
-
- $
-
- 3,000
-
- $
-
- 46,206
-
- $
-
- 49,206
-
- Interest payments
-
- 1,509
-
- 25,527
-
- 27,036
-
- Construction commitments (b)
-
- 26,859
-
- 5,290
-
- 32,149
-
- Operating and finance leases, including imputed interest (c)
-
- 12,798
-
- 165,903
-
- 178,701
-
- Purchase commitments (d)
-
- 103,940
-
- 6,013
-
- 109,953
-
- Total
-
- $
-
- 148,106
-
- $
-
- 248,939
-
- $
-
- 397,045
+ (In millions) 2026 Thereafter Total
+Long-term debt: (a)
+Principal payments $ 3,000 $ 46,206 $ 49,206
+Interest payments 1,509 25,527 27,036
+Construction commitments (b) 26,859 5,290 32,149
+Operating and finance leases, including imputed interest (c) 12,798 165,903 178,701
+Purchase commitments (d) 103,940 6,013 109,953
+Total $ 148,106 $ 248,939 $ 397,045
 
 (a)Refer to Note 10 – Debt of the Notes to Financial Statements (Part II, Item 8 of this Form 10-K).
 
@@ -875,13 +419,8 @@ The Company engaged Deloitte & Touche LLP, an independent registered public acco
 The Board of Directors, through its Audit Committee, consisting solely of independent directors of the Company, meets periodically with management, internal auditors, and our independent registered public accounting firm to ensure that each is meeting its responsibilities and to discuss matters concerning internal controls and financial reporting. Deloitte & Touche LLP and the internal auditors each have full and free access to the Audit Committee. 
 
  Satya Nadella
-
- Chief Executive Officer
-
- Amy E. Hood
-
- Executive Vice President and Chief Financial Officer
-
- Alice L. Jolla
-
- Corporate Vice President and Chief Accounting Officer
+Chief Executive Officer
+Amy E. Hood
+Executive Vice President and Chief Financial Officer
+Alice L. Jolla
+Corporate Vice President and Chief Accounting Officer
