@@ -602,6 +602,23 @@ Comparative analysis, the same for every slice (declared 2026-11-24, before any 
 - **Failure:** a slice that misses its rule is recorded and not adopted, and the next slice compares against the unchanged state. After FR.3 the owner reviews the pool size again.
 - **Spend:** every live run is owner-authorized: a fixture run costs about $0.1, the FR.2 re-embed a few cents, and FR.3 adds 75 model calls per method.
 
+### Authorized ingestion slices before FR.1 (owner, 2026-12-01)
+
+```text
+INGEST-CAP — Section cap from the embedding limit; original 10-K only
+Feature: an ingested 10-K keeps all its text, and a cut is never silent.
+Trace: SPEC §9; ADR-0004 update note 2026-12-01; ADR-0011; test-plan §3 (Section cap, Section cap is visible, Original 10-K only).
+Scope: one cap in the chunk builder at 95% of `EMBEDDING_INPUT_TOKEN_LIMIT` (default 128,000); the parsers' 50,000-character cuts deleted; per-section log line and `section_caps` on the `ingest_filing` trace; amendments excluded. Live (owner-approved): rebuild the API and re-ingest the 10 indexed tickers.
+Tests: U cap boundary and settings · U log and trace fields, no text · U original over amendment · R3 unchanged
+Done: re-ingested tickers hold every section in full, AMD all four sections. Result: Pending.
+
+REBENCH — New evidence release, fixture version and baselines on the uncut corpus
+Feature: later slices compare against a corpus that lost no text.
+Trace: ADR-0004 consequences; retrieval-benchmark §8 (Gate A fixture freeze rule), §9a; SPEC §11.
+Scope: after INGEST-CAP. A new evidence release of the same three filings (same accession numbers) with whole sections, a new `fixture_version`, rebuilt source-section cache, a new benchmark index, re-run baselines. Declared in retrieval-benchmark before any run. Old and new results are never compared as one axis: the corpus and the fixture version both differ.
+Done: new baselines committed; FR.1 compares against them. Result: Pending.
+```
+
 ## Sprint contract
 
 **One feature.** A feature is one capability a user, operator or evaluator can observe, with one acceptance oracle (its test-plan rows). If a card needs two oracles, it is two sprints. Refactors ride inside the feature that needs them; they are not sprints.

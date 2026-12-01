@@ -116,6 +116,9 @@ Every sprint in `sprint-plan.md` lists its cases by layer and closes only when e
 | Idempotent re-ingest | same filing yields identical `chunk_id`s, no duplicates |
 | Metadata normalization | ticker uppercase; filing_type, filing_date, accession_number, source_url, section_key present and canonical |
 | Backend-invariant fields | identical metadata regardless of backend |
+| Section cap (INGEST-CAP, owner 2026-12-01) | A section is cut only above floor(95% of the embedding model's input token limit), at 4 characters per token, whichever parser produced it; at or below that, all its text is chunked. The limit is `EMBEDDING_INPUT_TOKEN_LIMIT`: 128,000 by default, required for the bedrock and azure_openai arms, positive |
+| Section cap is visible (INGEST-CAP) | Each section found logs its size, estimated tokens, cap, kept size and whether it was cut (warning when cut); the same fields are on the `ingest_filing` trace as `section_caps`; neither holds filing text |
+| Original 10-K only (INGEST-CAP) | When a 10-K/A is newer than the original 10-K, the original 10-K is ingested |
 
 ---
 
