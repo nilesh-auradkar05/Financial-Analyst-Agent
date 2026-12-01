@@ -618,7 +618,13 @@ REBENCH — New evidence release, fixture version and baselines on the uncut cor
 Feature: later slices compare against a corpus that lost no text.
 Trace: ADR-0004 consequences; retrieval-benchmark §8 (Gate A fixture freeze rule), §9a; SPEC §11.
 Scope: after INGEST-CAP. A new evidence release of the same three filings (same accession numbers) with whole sections, a new `fixture_version`, rebuilt source-section cache, a new benchmark index, re-run baselines. Declared in retrieval-benchmark before any run. Old and new results are never compared as one axis: the corpus and the fixture version both differ.
-Done: new baselines committed; FR.1 compares against them. Result: Pending.
+Done: new baselines committed; FR.1 compares against them. Result: DONE (2026-12-01), branch `task/rebench`. Release `alpha-evidence:0.2.0` (pointer `retrieval_corpus`; `evidence` stays on 0.1.0), fixture v2 (75 + 13 owner-provided cases, 155 anchors), source cache rebuilt, declared in retrieval-benchmark §10.1 before any run (1719753). No product code changed: a one-off capture drives the app's extractor at the pinned accessions, and the index is `rebuild_chunks` written through the store. Index 687 chunks on AOSS at `1x`; every anchor reachable before the runs. All result files `evaluation/results/rb2_*`, code 1719753, clean tree; comparator `--strict-case-ids`, shared 88.
+  - recall@10: `dense` 0.8542, `dense_rerank_15` 0.8883 (the FR.1 reference; section_recall@10 0.9886, pass@10 0.9432), `dense_rerank` 0.9470 (the ceiling; pass@10 0.9886). `dense_rerank_15` vs `dense_rerank`: paired delta -0.0587, 95% CI [-0.1080, -0.0170], wins/ties/losses 1/78/9: the pool-15 loss holds on the whole corpus.
+  - Groups (description): 75 carried-over cases 0.8422 / 0.8756 / 0.9444; 13 recovered cases 0.9231 / 0.9615 / 0.9615 (pass 1.0 for all three; low power, all Risk Factors). The recovered text is found well; the loss is in the carried-over cases.
+  - Pool losses (recall@10 at 15 vs 50): aapl-mda-003, aapl-risk-005, aapl-cmp-001, msft-biz-004, msft-mkt-004, nvda-biz-002, nvda-mda-002, nvda-mda-004, nvda-risk-005; one gain, nvda-mda-003. Eight are the §7d lost cases; aapl-risk-005 is new.
+  - Diagnostics of `dense_rerank_15`: 19 missed anchors in 15 cases, 18 vocabulary_gap and 1 section_miss; 16 have their gold at dense rank 16-39, 3 are beyond 50 (the same 3 as FR.0).
+  - App workload: top-3 agreement 15 vs 50 0.944; section hit rate 28/36 at 15 and 27/36 at 50 (31/36 and 30/36 in FR.0 on the cut corpus; not one axis). NVDA competition is 0 of 3 in `business`: all three kept chunks are recovered Risk Factors text. Six of the 12 topic top-3 lists differ from FR.0.
+  - FR.1-FR.3 now read: baseline `rb2` `dense_rerank_15`, ceiling 0.9470, item level = the nine losses above. Cost not measured.
 ```
 
 ## Sprint contract
