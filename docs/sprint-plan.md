@@ -579,6 +579,7 @@ Feature: candidates come from the sections the query is about, so a section dens
 Scope: app — each topic query searches its own section (overview and competition → business, risk → risk_factors, financial performance → md&a) instead of the whole filing. Fixture — method `dense_rerank_15_section_mix`: the 15 candidates are taken round-robin across sections in dense-rank order, then reranked.
 Not the S5 boost: `section_aware` lost because an inferred-intent boost displaced dense hits (§7a, §7b). Here the app uses the query's known topic, and the fixture method only adds sections; it never reorders chunks within a section.
 Declared in retrieval-benchmark §7e before any run.
+Owner decision 2026-12-28: the fixture method is `dense_rerank_15_section_floor` (each section missing from the dense top 15 adds its best chunk in place of the most-represented section's lowest-ranked chunk), not the round-robin above, which leaves 3-4 slots per section; a section with no chunk for the ticker sends that app query to the whole filing. Order: benchmark method and routed workload first (A); the app change (B) lands only if A passes the rule below.
 
 FR.2 — Contextual chunk text (index change)
 Feature: each chunk is embedded with a short header (company, form, fiscal year, section title, and the nearest sub-heading when the parser has one), so a chunk that never names its topic still embeds near it.
