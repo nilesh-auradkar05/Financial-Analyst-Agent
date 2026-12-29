@@ -634,15 +634,79 @@ def test_gold_hit_flags_agree_with_first_relevant_rank() -> None:
 
 
 @pytest.mark.parametrize(
-    ("provenance", "expected"),
-    [({"fixture_path": "f.json", "collection": "bench_x"}, None), (None, {})],
+    "provenance",
+    [{"fixture_path": "f.json", "collection": "bench_x"}, None],
 )
-def test_run_provenance_is_recorded(
-    provenance: dict[str, str] | None, expected: dict[str, str] | None
-) -> None:
-    """test-plan §6 Benchmark runner: Provenance."""
+def test_run_provenance_is_recorded(provenance: dict[str, str] | None) -> None:
+    """test-plan §6 Benchmark runner: Provenance (FR.2: the run also records the index text its
+    chunks were embedded from, `chunk` for this corpus)."""
     result = _run("dense", provenance=provenance)
-    assert result["provenance"] == (provenance if expected is None else expected)
+    assert result["provenance"] == {**(provenance or {}), "index_text": "chunk"}
+
+
+# --------------------------------------------------------------------------
+# test-plan §6 Benchmark runner: Index text in results (FR.2)
+# --------------------------------------------------------------------------
+
+
+def _with_index_text(values: dict[str, str | None]) -> list[tuple[str, str, dict[str, Any]]]:
+    """CORPUS with metadata `index_text` set on the rows named in `values` (None leaves it out)."""
+    rows = []
+    for cid, text, meta in CORPUS:
+        value = values.get(cid)
+        rows.append((cid, text, meta if value is None else {**meta, "index_text": value}))
+    return rows
+
+
+def _run_over(rows: list[tuple[str, str, dict[str, Any]]], method: str = "dense") -> dict[str, Any]:
+    return run_anchored_benchmark(
+        _fixture(), InMemoryStore(rows), backend="qdrant", retrieval_method=method
+    )
+
+
+@pytest.mark.parametrize("method", ["dense", "hybrid"])
+def test_provenance_records_the_index_text_the_retrieved_chunks_carry(method: str) -> None:
+    """test-plan §6 Index text in results: the value every retrieved chunk's metadata
+    `index_text` holds."""
+    rows = _with_index_text({cid: "header_v1" for cid, _, _ in CORPUS})
+
+    result = _run_over(rows, method)
+
+    assert result["provenance"]["index_text"] == "header_v1"
+
+
+@pytest.mark.parametrize(
+    "values",
+    [{}, {cid: "chunk" for cid, _, _ in CORPUS}],
+    ids=["no chunk has one", "explicit chunk"],
+)
+def test_provenance_index_text_is_chunk_when_no_chunk_names_another(
+    values: dict[str, str | None],
+) -> None:
+    """test-plan §6 Index text in results: `chunk` when no chunk has one."""
+    assert _run_over(_with_index_text(values))["provenance"]["index_text"] == "chunk"
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        # one chunk of one case differs from the other chunk it retrieves
+        {f"{AAPL_ACC}_risk_factors_000": "header_v1", f"{AAPL_ACC}_risk_factors_001": "chunk"},
+        # one carries a value, the other none (none counts as `chunk`)
+        {f"{AAPL_ACC}_risk_factors_000": "header_v1"},
+        # each case is uniform (AAPL cases `header_v1`, the MSFT case none), the run is not
+        {cid: "header_v1" for cid, _, meta in CORPUS if meta["ticker"] == "AAPL"},
+    ],
+    ids=["within a case", "value and none", "across cases"],
+)
+@pytest.mark.parametrize("method", ["dense", "hybrid"])
+def test_retrieved_chunks_with_different_index_texts_stop_the_run(
+    values: dict[str, str | None], method: str
+) -> None:
+    """test-plan §6 Index text in results: retrieved chunks with different values stop the run
+    before a result is returned."""
+    with pytest.raises(ValueError, match="index_text"):
+        _run_over(_with_index_text(values), method)
 
 
 # --------------------------------------------------------------------------

@@ -64,7 +64,11 @@ def _result(
     embedding_model: str = "qwen3-embedding:4b",
     fixture_version: str = "v1",
     mode: str | None = None,
+    index_text: str | None = None,
 ) -> dict[str, Any]:
+    provenance: dict[str, Any] = {"embedding_model": embedding_model}
+    if index_text is not None:
+        provenance["index_text"] = index_text
     return {
         "fixture_version": fixture_version,
         "backend": backend,
@@ -72,7 +76,7 @@ def _result(
         "mode": method if mode is None else mode,
         "ks": [5, 10],
         "top_k": 10,
-        "provenance": {"embedding_model": embedding_model},
+        "provenance": provenance,
         "cases": cases,
         "summary": {},
     }
@@ -100,7 +104,7 @@ def _latency(report: dict[str, Any], name: str) -> dict[str, Any]:
 
 def test_public_constants_and_error_type() -> None:
     """test-plan §6 Paired comparator: Output (public surface)."""
-    assert COMPARISON_AXES == ("backend", "retrieval_method", "embedding_model")
+    assert COMPARISON_AXES == ("backend", "retrieval_method", "embedding_model", "index_text")
     assert ANCHORED_METRICS == (
         "pass",
         "recall",
@@ -131,6 +135,7 @@ def test_mismatched_fixture_version_is_rejected(strict: bool) -> None:
 _BACKEND = {"backend": "qdrant"}
 _METHOD = {"method": "hybrid"}
 _EMBED = {"embedding_model": "text-embedding-3-small"}
+_INDEX = {"index_text": "header_v1"}
 
 
 @pytest.mark.parametrize(
@@ -139,7 +144,11 @@ _EMBED = {"embedding_model": "text-embedding-3-small"}
         ({**_BACKEND, **_METHOD}, ("backend", "retrieval_method")),
         ({**_BACKEND, **_EMBED}, ("backend", "embedding_model")),
         ({**_METHOD, **_EMBED}, ("retrieval_method", "embedding_model")),
-        ({**_BACKEND, **_METHOD, **_EMBED}, COMPARISON_AXES),
+        ({**_BACKEND, **_METHOD, **_EMBED}, ("backend", "retrieval_method", "embedding_model")),
+        ({**_METHOD, **_INDEX}, ("retrieval_method", "index_text")),
+        ({**_BACKEND, **_INDEX}, ("backend", "index_text")),
+        ({**_EMBED, **_INDEX}, ("embedding_model", "index_text")),
+        ({**_BACKEND, **_METHOD, **_EMBED, **_INDEX}, COMPARISON_AXES),
     ],
 )
 def test_two_or_more_differing_axes_are_rejected(
@@ -161,6 +170,7 @@ def test_two_or_more_differing_axes_are_rejected(
         (_BACKEND, "backend"),
         (_METHOD, "retrieval_method"),
         (_EMBED, "embedding_model"),
+        (_INDEX, "index_text"),
         ({}, None),
     ],
 )
@@ -175,16 +185,59 @@ def test_at_most_one_differing_axis_is_accepted_and_named(
     assert report["axis"] == axis
     assert report["shared_case_count"] == 2
     assert report["fixture_version"] == "v1"
-    assert report["baseline"] == {
+    identity = ("backend", "retrieval_method", "embedding_model")
+    assert {k: report["baseline"][k] for k in identity} == {
         "backend": "chroma",
         "retrieval_method": "dense",
         "embedding_model": "qwen3-embedding:4b",
     }
-    assert report["candidate"] == {
+    assert {k: report["candidate"][k] for k in identity} == {
         "backend": changed.get("backend", "chroma"),
         "retrieval_method": changed.get("method", "dense"),
         "embedding_model": changed.get("embedding_model", "qwen3-embedding:4b"),
     }
+
+
+@pytest.mark.parametrize(
+    ("baseline", "candidate", "axis"),
+    [
+        (None, "header_v1", "index_text"),
+        ("header_v1", None, "index_text"),
+        ("chunk", "header_v1", "index_text"),
+        (None, "chunk", None),
+        ("chunk", None, None),
+        (None, None, None),
+        ("header_v1", "header_v1", None),
+    ],
+    ids=[
+        "absent vs header",
+        "header vs absent",
+        "chunk vs header",
+        "absent vs chunk",
+        "chunk vs absent",
+        "both absent",
+        "both header",
+    ],
+)
+def test_a_result_without_index_text_counts_as_chunk(
+    baseline: str | None, candidate: str | None, axis: str | None
+) -> None:
+    """test-plan §6 Paired comparator: Index text is an axis (FR.2): two results that differ
+    only in `index_text` compare with axis `index_text`; a result without it counts as `chunk`."""
+    base = _result(_ids("c1", "c2"), index_text=baseline)
+    cand = _result(_ids("c1", "c2"), index_text=candidate)
+    assert compare_anchored_results(base, cand)["axis"] == axis
+
+
+def test_index_text_with_the_method_also_differing_is_rejected_when_one_side_has_none() -> None:
+    """test-plan §6 Paired comparator: Index text is an axis (FR.2): `index_text` and method both
+    differing -> rejected, also when the baseline carries no `index_text` (it counts as `chunk`)."""
+    base = _result(_ids("c1"), method="dense_rerank_15")
+    cand = _result(_ids("c1"), method="dense_rerank", index_text="header_v1")
+    with pytest.raises(ComparisonError) as excinfo:
+        compare_anchored_results(base, cand)
+    assert "index_text" in str(excinfo.value)
+    assert "retrieval_method" in str(excinfo.value)
 
 
 # --- Strict case ids --------------------------------------------------------
