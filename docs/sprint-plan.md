@@ -586,6 +586,7 @@ FR.2 — Contextual chunk text (index change)
 Feature: each chunk is embedded with a short header (company, form, fiscal year, section title, and the nearest sub-heading when the parser has one), so a chunk that never names its topic still embeds near it.
 Scope: deterministic header, no model call; only the embedded text changes. The stored text, citations and chunk IDs stay as they are, so the gold labels stay valid. Needs a new benchmark index (same corpus and model, 532 chunks re-embedded), a declared "index text" axis in retrieval-benchmark §8 with an ADR-0011 amendment, and on adoption an index-release bump with re-ingest of indexed tickers.
 Declared in retrieval-benchmark §7f before any run.
+Owner decision 2026-12-29: header = company, form, fiscal period end and the full 10-K item title (no sub-heading: the parser keeps none); v2 corpus, 687 chunks. Order: header option, release index builder and the `index_text` axis first (A); live ingestion switches and the indexed tickers are re-ingested only if adopted (B). Latency is reported; the owner decides on it.
 
 FR.3 — Query expansion (one model call per query)
 Feature: the query is restated in filing vocabulary before dense search.
