@@ -278,9 +278,11 @@ def run_anchored_benchmark(
         provenance["reranker"] = FoundryCohereReranker().identity
 
     cases: list[dict[str, Any]] = []
+    index_texts: set[str] = set()
     for case in fixture.cases:
         cold, cold_ms = _timed_search(store, case, retrieval_method)
         chunks = cold.chunks
+        index_texts.update(str(chunk.metadata.get("index_text", "chunk")) for chunk in chunks)
         _, warm_ms = _timed_search(store, case, retrieval_method)
         metrics = {str(k): score_retrieval(case, chunks, k) for k in BENCHMARK_KS}
         cases.append(
@@ -305,6 +307,12 @@ def run_anchored_benchmark(
                 **({"trace": cold.trace.model_dump()} if cold.trace else {}),
             }
         )
+
+    if len(index_texts) > 1:
+        raise ValueError(
+            f"retrieved chunks carry different index_text values: {sorted(index_texts)}"
+        )
+    provenance["index_text"] = next(iter(index_texts), "chunk")
 
     summary_metrics = {
         str(k): {

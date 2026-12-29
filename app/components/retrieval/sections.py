@@ -47,6 +47,17 @@ CANONICAL_SECTION_DISPLAY_NAMES: dict[str, str] = {
     key: sec.display_name for key, sec in CANONICAL_SECTIONS.items()
 }
 
+# Form item titles the contextual header (index_text="header_v1") names a section by.
+SECTION_ITEM_TITLES: dict[str, str] = {
+    "business": "Item 1. Business",
+    "risk_factors": "Item 1A. Risk Factors",
+    "md&a": (
+        "Item 7. Management's Discussion and Analysis of Financial Condition and Results of "
+        "Operations"
+    ),
+    "market_risk": "Item 7A. Quantitative and Qualitative Disclosures About Market Risk",
+}
+
 # Alias Lookup
 
 SECTION_ALIASES: dict[str, tuple[str, ...]] = {

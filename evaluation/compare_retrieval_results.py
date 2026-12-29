@@ -60,7 +60,7 @@ DEFAULT_RUNTIME_METRICS = [
 FLOAT_TOLERANCE = 1e-9
 _ANCHORED_BOOTSTRAP_SAMPLES = 10_000
 
-COMPARISON_AXES: tuple[str, ...] = ("backend", "retrieval_method", "embedding_model")
+COMPARISON_AXES: tuple[str, ...] = ("backend", "retrieval_method", "embedding_model", "index_text")
 ANCHORED_METRICS: tuple[str, ...] = (
     "pass",
     "recall",
@@ -306,6 +306,7 @@ def _comparison_axes(result: Mapping[str, Any]) -> dict[str, str]:
         "backend": result["backend"],
         "retrieval_method": result["retrieval_method"],
         "embedding_model": result["provenance"]["embedding_model"],
+        "index_text": result["provenance"].get("index_text", "chunk"),
     }
 
 
