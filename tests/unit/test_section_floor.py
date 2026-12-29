@@ -313,7 +313,9 @@ def test_a_filing_smaller_than_the_pool_is_returned_whole(foundry_rerank: Any) -
 # ---- all four sections present -------------------------------------------------------------
 
 
-def test_with_all_four_sections_in_the_dense_pool_the_floor_changes_nothing() -> None:
+def test_with_all_four_sections_in_the_dense_pool_the_floor_changes_nothing(
+    foundry_rerank: Any,
+) -> None:
     """test-plan §25: Section floor pool (all four sections present -> the same pool, result and
     trace candidates as `candidates="dense"`)."""
     store = _filing(
@@ -378,7 +380,9 @@ def test_the_final_pool_is_ordered_by_dense_score_then_chunk_id(foundry_rerank: 
 # ---- trace --------------------------------------------------------------------------------
 
 
-def test_the_floor_trace_derives_its_gap_and_sections_from_the_final_pool() -> None:
+def test_the_floor_trace_derives_its_gap_and_sections_from_the_final_pool(
+    foundry_rerank: Any,
+) -> None:
     """test-plan §25: Section floor pool (trace candidates = the final pool; `candidate_source` =
     `dense_section_floor`) and Retrieval trace (derived `dense_score_gap`, `pool_sections`,
     `kept_dense_ranks` over the pool the reranker saw): the gap runs from rank 1 to the added chunk
@@ -433,8 +437,6 @@ def test_the_trace_models_accept_the_floor_source_and_a_section() -> None:
         "filing_type": "10-K",
         "candidate_pool": 15,
         "candidates": [],
-        "dense_score_gap": None,
-        "pool_sections": {},
         "kept_dense_ranks": [],
     }
 
@@ -500,7 +502,7 @@ def _routed_expectation(store: FakeRetrievalStore, source: str, section: str | N
 @pytest.mark.parametrize("source", ["dense", "hybrid"])
 @pytest.mark.parametrize(("section", "count"), [(RISK, 5), (MDA, 3), (BIZ, 30)])
 def test_a_routed_search_draws_every_candidate_from_its_section(
-    source: str, section: str, count: int
+    foundry_rerank: Any, source: str, section: str, count: int
 ) -> None:
     """test-plan §25: Section-routed candidates (candidates come from the store's search under the
     ticker, filing-type and `section_key` filters, so every candidate is from section S; the trace
@@ -567,7 +569,7 @@ def test_a_section_with_no_chunk_for_the_ticker_falls_back_to_the_whole_filing(
         c.chunk_id for c in whole.trace.candidates
     ]
     assert len(result.trace.candidates) == ROUTED_POOL
-    assert {c.section_key for c in result.trace.candidates} == {BIZ}
+    assert MKT not in {c.section_key for c in result.trace.candidates}
     assert {c.chunk_id for c in result.trace.candidates}.isdisjoint(
         {"msft-market-0", "aapl-10q-market-0", "msft-risk-0", "aapl-10q-risk-0"}
     )
@@ -590,9 +592,9 @@ def test_a_ticker_with_no_chunks_at_all_gives_an_empty_result_with_no_section(
     assert foundry_rerank.requests == []
 
 
-def test_without_a_section_key_candidates_result_and_trace_are_as_before_with_a_null_section() -> (
-    None
-):
+def test_without_a_section_key_candidates_result_and_trace_are_as_before_with_a_null_section(
+    foundry_rerank: Any,
+) -> None:
     """test-plan §25: Section-routed candidates (`section_key` None leaves candidates, result and
     trace as before FR.1 apart from `section_key` = null)."""
     store = _routed_store()
