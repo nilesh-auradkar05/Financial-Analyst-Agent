@@ -343,7 +343,8 @@ def test_dense_search_is_scoped_to_ticker_and_filing_type_only() -> None:
 
 def test_method_constants() -> None:
     """test-plan §6 Benchmark runner: Method/mode labels; `dense_rerank_15` method
-    (FILINGS-LATENCY, 2026-11-23) - the runner accepts it."""
+    (FILINGS-LATENCY, 2026-11-23) and `dense_rerank_15_section_floor` method (FR.1, 2026-12-28) -
+    the runner accepts them."""
     assert set(RETRIEVAL_METHODS) == {
         "dense",
         "section_aware",
@@ -351,8 +352,9 @@ def test_method_constants() -> None:
         "dense_rerank",
         "hybrid_rerank",
         "dense_rerank_15",
+        "dense_rerank_15_section_floor",
     }
-    assert len(RETRIEVAL_METHODS) == 6
+    assert len(RETRIEVAL_METHODS) == 7
     assert tuple(BENCHMARK_KS) == (5, 10)
 
 
@@ -376,6 +378,8 @@ def test_result_carries_method_and_mode_labels(method: str) -> None:
         "Dense_Rerank",
         "hybrid_rerank ",
         "dense_rerank_15 ",
+        "dense_rerank_15_section_floor ",
+        "dense_rerank_15_floor",
         "dense_rerank_16",
         "hybrid_rerank_15",
     ],
@@ -453,6 +457,7 @@ def test_cli_usage_error_names_the_rerank_methods(
     assert "dense_rerank" in message
     assert "hybrid_rerank" in message
     assert "dense_rerank_15" in message  # FILINGS-LATENCY, 2026-11-23
+    assert "dense_rerank_15_section_floor" in message  # FR.1, 2026-12-28
     assert not (tmp_path / "result.json").exists()
 
 

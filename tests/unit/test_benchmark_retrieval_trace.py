@@ -40,6 +40,7 @@ TRACE_FIELDS = {
     "query",
     "ticker",
     "filing_type",
+    "section_key",
     "candidate_source",
     "candidate_pool",
     "candidates",

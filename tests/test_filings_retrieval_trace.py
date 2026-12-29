@@ -11,6 +11,8 @@ The run goes through `POST /analyze` with the offline LangSmith collector of
 tests/test_request_tracing.py (its `traced` and `evidence` fixtures), then the in-memory store and
 the loopback Foundry rerank fake replace the evidence fakes' store and the reranker. Expected
 traces are computed from them (tests/unit/trace_support.py). No network beyond 127.0.0.1.
+Amended FR.1 (§25 "Retrieval trace"): every trace carries `section_key`; the filings step is not
+section-routed yet, so it is null here.
 """
 
 from __future__ import annotations

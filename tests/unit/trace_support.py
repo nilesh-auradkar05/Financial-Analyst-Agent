@@ -50,16 +50,38 @@ def candidates_of(
     filing_type: str | None,
     source: str,
     pool: int,
+    section_key: str | None = None,
 ) -> list[RetrievedChunk]:
+    """The candidates a search of `source` ("dense" or "hybrid") draws under the filters, with the
+    section filter when given; none under the section filter means the whole filing (FR.1)."""
     search = store.search if source == "dense" else store.search_hybrid
-    chunks: list[RetrievedChunk] = search(
-        query, filters=SearchFilters(ticker=ticker, filing_type=filing_type), n_results=pool
-    ).chunks
+    filters = SearchFilters(ticker=ticker, filing_type=filing_type, section_key=section_key)
+    chunks: list[RetrievedChunk] = search(query, filters=filters, n_results=pool).chunks
+    if not chunks and section_key is not None:
+        return candidates_of(
+            store, query, ticker=ticker, filing_type=filing_type, source=source, pool=pool
+        )
     return chunks
 
 
-def expected_trace(
+def applied_section(
     store: Any,
+    query: str,
+    *,
+    ticker: str,
+    filing_type: str | None,
+    pool: int,
+    section_key: str | None,
+) -> str | None:
+    """The section filter a dense search ends up applying: None when the section has no chunk."""
+    if section_key is None:
+        return None
+    filters = SearchFilters(ticker=ticker, filing_type=filing_type, section_key=section_key)
+    return section_key if store.search(query, filters=filters, n_results=pool).chunks else None
+
+
+def expected_trace_of(
+    chunks: list[RetrievedChunk],
     query: str,
     scorer: Scorer,
     *,
@@ -68,12 +90,11 @@ def expected_trace(
     source: str,
     pool: int,
     top_k: int,
+    section_key: str | None = None,
 ) -> dict[str, Any]:
-    """The trace `search_reranked` must record: candidates in store order with dense score from the
-    store, rerank rank by scorer (equal scores in candidate order), and the derived fields."""
-    chunks = candidates_of(
-        store, query, ticker=ticker, filing_type=filing_type, source=source, pool=pool
-    )
+    """The trace for a candidate pool given in the order the reranker sees it: dense rank is the
+    position, dense score the chunk's own, rerank rank by scorer (equal scores in candidate
+    order), and the derived fields."""
     scores = [scorer(query, chunk.text) for chunk in chunks]
     order = sorted(range(len(chunks)), key=lambda index: -scores[index])
     rerank_rank = {index: place for place, index in enumerate(order, start=1)}
@@ -95,6 +116,7 @@ def expected_trace(
         "query": query,
         "ticker": ticker,
         "filing_type": filing_type,
+        "section_key": section_key,
         "candidate_source": source,
         "candidate_pool": pool,
         "candidates": candidates,
@@ -105,15 +127,56 @@ def expected_trace(
     }
 
 
+def expected_trace(
+    store: Any,
+    query: str,
+    scorer: Scorer,
+    *,
+    ticker: str,
+    filing_type: str | None,
+    source: str,
+    pool: int,
+    top_k: int,
+    section_key: str | None = None,
+) -> dict[str, Any]:
+    """The trace `search_reranked` must record: candidates in store order with dense score from the
+    store, rerank rank by scorer (equal scores in candidate order), and the derived fields. With a
+    `section_key` the candidates are the section's own, or the whole filing's (and the recorded
+    section None) when the section has no chunk."""
+    chunks = candidates_of(
+        store,
+        query,
+        ticker=ticker,
+        filing_type=filing_type,
+        source=source,
+        pool=pool,
+        section_key=section_key,
+    )
+    return expected_trace_of(
+        chunks,
+        query,
+        scorer,
+        ticker=ticker,
+        filing_type=filing_type,
+        source=source,
+        pool=pool,
+        top_k=top_k,
+        section_key=applied_section(
+            store, query, ticker=ticker, filing_type=filing_type, pool=pool, section_key=section_key
+        ),
+    )
+
+
 def assert_trace_equals(
     actual: dict[str, Any], expected: dict[str, Any], *, filing_type: bool = True
 ) -> None:
     """`actual` is a trace's `model_dump()`; floats compare approximately."""
     scalar = ["query", "ticker", "candidate_source", "candidate_pool", "pool_sections"]
-    scalar += ["kept_dense_ranks"]
+    scalar += ["kept_dense_ranks", "section_key"]
     if filing_type:
         scalar.append("filing_type")
     for name in scalar:
+        assert name in actual, f"trace has no {name}"
         assert actual[name] == expected[name], name
     if expected["dense_score_gap"] is None:
         assert actual["dense_score_gap"] is None
