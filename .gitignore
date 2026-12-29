@@ -283,3 +283,5 @@ tfplan
 .archify/
 # Guest-session signing keys (README, S7.2): never commit key material
 *.pem
+# Local AOSS benchmark settings (never commit)
+aoss-bench-env.txt
