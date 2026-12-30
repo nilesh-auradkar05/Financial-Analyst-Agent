@@ -110,7 +110,7 @@ def test_default_is_cohere_embed_v5_fast_on_foundry_with_its_own_collection(
     assert request.path == FOUNDRY_PATH
     assert request.body["model"] == "cohere-embed-v5-fast"
     assert len(vectors[0]) == 1024
-    expected = "sec_filings__foundry-cohere-cohere-embed-v5-fast-1024"
+    expected = "sec_filings__foundry-cohere-cohere-embed-v5-fast-1024__header-v1"
     assert embeddings_api.embedding_index_name() == expected
     store = OpenSearchVectorStore(url=UNREACHABLE_OPENSEARCH, embeddings=SizedFakeEmbedder(1024))
     assert store.index_name == expected
@@ -408,21 +408,28 @@ def test_query_and_document_embeddings_of_the_same_text_use_different_input_type
 
 EXPECTED_INDEX_NAMES = [
     pytest.param(
-        FOUNDRY_COHERE, "sec_filings__foundry-cohere-cohere-embed-v5-fast-1024", id="foundry-cohere"
+        FOUNDRY_COHERE,
+        "sec_filings__foundry-cohere-cohere-embed-v5-fast-1024__header-v1",
+        id="foundry-cohere",
     ),
     pytest.param(
-        BEDROCK_COHERE, "sec_filings__bedrock-cohere-embed-v4-0-1024", id="bedrock-cohere"
+        BEDROCK_COHERE, "sec_filings__bedrock-cohere-embed-v4-0-1024__header-v1", id="bedrock-cohere"
     ),
     pytest.param(
-        BEDROCK_TITAN, "sec_filings__bedrock-amazon-titan-embed-text-v2-0-1024", id="bedrock-titan"
+        BEDROCK_TITAN,
+        "sec_filings__bedrock-amazon-titan-embed-text-v2-0-1024__header-v1",
+        id="bedrock-titan",
     ),
-    pytest.param(AZURE_SMALL, "sec_filings__azure-openai-embed-3-small-1024", id="azure-small"),
+    pytest.param(
+        AZURE_SMALL, "sec_filings__azure-openai-embed-3-small-1024__header-v1", id="azure-small"
+    ),
 ]
 
 
 @pytest.mark.parametrize(("arm", "expected"), EXPECTED_INDEX_NAMES)
 def test_each_arm_names_its_own_stable_collection(select: Select, arm: Arm, expected: str) -> None:
-    """test-plan §21: One index per arm (derived from the identifier for every arm, the default included)."""
+    """test-plan §21: One index per arm (derived from the identifier for every arm, the default
+    included; every name ends in `__header-v1`)."""
     select(arm)
     first = embeddings_api.embedding_index_name()
     select(arm)
@@ -450,9 +457,9 @@ def test_arms_never_share_a_collection_and_a_base_name_is_kept(select: Select) -
     default_based = embeddings_api.embedding_index_name("other_base")
 
     assert len(set(names.values())) == len(names)
-    assert names["cohere-512"] == "sec_filings__bedrock-cohere-embed-v4-0-512"
-    assert based == "other_base__bedrock-cohere-embed-v4-0-1024"
-    assert default_based == "other_base__foundry-cohere-cohere-embed-v5-fast-1024"
+    assert names["cohere-512"] == "sec_filings__bedrock-cohere-embed-v4-0-512__header-v1"
+    assert based == "other_base__bedrock-cohere-embed-v4-0-1024__header-v1"
+    assert default_based == "other_base__foundry-cohere-cohere-embed-v5-fast-1024__header-v1"
 
 
 def test_an_explicit_index_name_still_wins_verbatim(

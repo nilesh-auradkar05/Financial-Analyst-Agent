@@ -9,6 +9,7 @@ existing, tested rebuild of the same release) and the header from the payload bu
 from __future__ import annotations
 
 import importlib
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,13 @@ from tests.embedding_arms import isolate_environment
 
 RELEASE_ID = "alpha-evidence:0.2.0"
 BENCH_COLLECTION = "sec_filings_bench_alpha_evidence_0_2_0__fake-embed-16__header_v1"
+NOT_BENCH_COLLECTIONS = [
+    "sec_filings",
+    "sec_filings__foundry-cohere-cohere-embed-v5-fast-1024",
+    "sec_filings__foundry-cohere-cohere-embed-v5-fast-1024__header-v1",
+    "other_index",
+]
+NOT_BENCH_IDS = ["live base", "live arm", "live arm header index", "unrelated"]
 FETCHED_AT = datetime(2026, 12, 29, tzinfo=timezone.utc)
 SECTION_NAMES = {
     "business": "Item 1. Business",
@@ -186,22 +194,24 @@ def test_header_index_writes_the_same_chunks_with_the_header_as_embedding_text(
 
 
 @pytest.mark.parametrize("index_text", ["chunk", "header_v1"])
-def test_the_live_index_name_is_refused_before_any_write(
-    registry_root: Path, index_text: str
+@pytest.mark.parametrize("collection", NOT_BENCH_COLLECTIONS, ids=NOT_BENCH_IDS)
+def test_a_collection_that_is_not_a_bench_index_is_refused_before_any_write(
+    registry_root: Path, index_text: str, collection: str
 ) -> None:
-    """test-plan §6 Release index builder: the live index name `sec_filings` is refused before
-    any write."""
+    """test-plan §6 Release index builder: only names starting `sec_filings_bench_` are written;
+    any other name, `sec_filings` and the live arm indexes included, is refused before any
+    write (amended 2026-12-30, FR.2 B)."""
     store = RecordingStore()
 
-    with pytest.raises(ValueError, match="sec_filings"):
-        _build(store, registry_root, index_text, collection="sec_filings")
+    with pytest.raises(ValueError, match=re.escape(collection)):
+        _build(store, registry_root, index_text, collection=collection)
 
     assert store.documents == []
 
 
 def test_a_bench_index_that_starts_with_the_live_name_is_not_refused(registry_root: Path) -> None:
-    """test-plan §6 Release index builder (boundary: only the exact name `sec_filings` is
-    refused; the benchmark index names begin with it)."""
+    """test-plan §6 Release index builder (boundary: `sec_filings_bench_` names are written
+    although they begin with the live base name)."""
     store = RecordingStore()
 
     written = _build(store, registry_root, "chunk", collection="sec_filings_bench_x")
@@ -234,18 +244,22 @@ def unreachable_backend(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize("index_text", ["chunk", "header_v1"])
-def test_the_command_line_refuses_the_live_index_name_before_any_store_is_read(
-    unreachable_backend: None, capsys: pytest.CaptureFixture[str], index_text: str
+@pytest.mark.parametrize("collection", NOT_BENCH_COLLECTIONS, ids=NOT_BENCH_IDS)
+def test_the_command_line_refuses_a_non_bench_collection_before_any_store_is_read(
+    unreachable_backend: None,
+    capsys: pytest.CaptureFixture[str],
+    index_text: str,
+    collection: str,
 ) -> None:
-    """test-plan §6 Release index builder: the live index name `sec_filings` is refused before
-    any write; the CLI takes `--release`, `--collection` and `--index-text`."""
-    argv = ["--release", RELEASE_ID, "--collection", "sec_filings", "--index-text", index_text]
+    """test-plan §6 Release index builder: a name that does not start `sec_filings_bench_` is
+    refused before any write; the CLI takes `--release`, `--collection` and `--index-text`."""
+    argv = ["--release", RELEASE_ID, "--collection", collection, "--index-text", index_text]
 
     with pytest.raises((SystemExit, ValueError)) as stopped:
         _module().main(argv)
 
     captured = capsys.readouterr()
-    assert "sec_filings" in f"{stopped.value} {captured.err}"
+    assert collection in f"{stopped.value} {captured.err}"
     assert getattr(stopped.value, "code", 1) not in (0, None)
 
 
