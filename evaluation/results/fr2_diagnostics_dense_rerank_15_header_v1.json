@@ -1,0 +1,124 @@
+{
+  "source_result": "evaluation/results/fr2_foundry-cohere-embed-v5-fast_opensearch_dense_rerank_15_header_v1_retrieval_anchored_benchmark_v2.json",
+  "fixture_version": "retrieval_anchored_benchmark_v2",
+  "evidence_release": "alpha-evidence:0.2.0",
+  "embedding_model": "foundry_cohere:cohere-embed-v5-fast:1024",
+  "overlap_threshold": 0.5,
+  "dense_pool_depth": 50,
+  "n_cases_with_misses": 5,
+  "n_misses": 5,
+  "class_counts": {
+    "boundary_split": 0,
+    "section_miss": 0,
+    "vocabulary_gap": 5,
+    "ranking": 0
+  },
+  "candidates": [
+    {
+      "name": "query_rewrite",
+      "misses": 5
+    },
+    {
+      "name": "rerank",
+      "misses": 4
+    },
+    {
+      "name": "chunking",
+      "misses": 0
+    },
+    {
+      "name": "hybrid_bm25",
+      "misses": 0
+    },
+    {
+      "name": "section_prior",
+      "misses": 0
+    }
+  ],
+  "misses": [
+    {
+      "case_id": "aapl-mda-006",
+      "ticker": "AAPL",
+      "anchor_index": 1,
+      "accession_number": "0000320193-25-000079",
+      "section_key": "md&a",
+      "miss_class": "vocabulary_gap",
+      "anchor_chunk_ids": [
+        "0000320193-25-000079_md&a_003"
+      ],
+      "section_reached": true,
+      "overlap": 0.16666666666666666,
+      "dense_rank": 3,
+      "intent_sections": [
+        "md&a"
+      ],
+      "intent_targeted_gold_section": true
+    },
+    {
+      "case_id": "msft-biz-004",
+      "ticker": "MSFT",
+      "anchor_index": 1,
+      "accession_number": "0000950170-25-100235",
+      "section_key": "business",
+      "miss_class": "vocabulary_gap",
+      "anchor_chunk_ids": [
+        "0000950170-25-100235_business_020"
+      ],
+      "section_reached": true,
+      "overlap": 0.2,
+      "dense_rank": null,
+      "intent_sections": [],
+      "intent_targeted_gold_section": false
+    },
+    {
+      "case_id": "nvda-biz-005",
+      "ticker": "NVDA",
+      "anchor_index": 1,
+      "accession_number": "0001045810-26-000021",
+      "section_key": "business",
+      "miss_class": "vocabulary_gap",
+      "anchor_chunk_ids": [
+        "0001045810-26-000021_business_008"
+      ],
+      "section_reached": true,
+      "overlap": 0.14285714285714285,
+      "dense_rank": 22,
+      "intent_sections": [],
+      "intent_targeted_gold_section": false
+    },
+    {
+      "case_id": "nvda-mkt-004",
+      "ticker": "NVDA",
+      "anchor_index": 1,
+      "accession_number": "0001045810-26-000021",
+      "section_key": "market_risk",
+      "miss_class": "vocabulary_gap",
+      "anchor_chunk_ids": [
+        "0001045810-26-000021_market_risk_002"
+      ],
+      "section_reached": true,
+      "overlap": 0.1,
+      "dense_rank": 22,
+      "intent_sections": [],
+      "intent_targeted_gold_section": false
+    },
+    {
+      "case_id": "nvda-recovered-mellanox-preliminary",
+      "ticker": "NVDA",
+      "anchor_index": 1,
+      "accession_number": "0001045810-26-000021",
+      "section_key": "risk_factors",
+      "miss_class": "vocabulary_gap",
+      "anchor_chunk_ids": [
+        "0001045810-26-000021_risk_factors_111"
+      ],
+      "section_reached": true,
+      "overlap": 0.2,
+      "dense_rank": 17,
+      "intent_sections": [
+        "business"
+      ],
+      "intent_targeted_gold_section": false
+    }
+  ]
+}
