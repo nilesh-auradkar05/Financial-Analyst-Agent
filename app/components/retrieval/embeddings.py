@@ -23,7 +23,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, Final
 
 import httpx
 from botocore.config import Config
@@ -102,9 +102,14 @@ def embedding_identifier() -> str:
     return f"{arm.provider}:{arm.model}:{arm.dimensions}"
 
 
+# Text the live index embeds per chunk (retrieval-benchmark 7f; FR.2 adopted 2026-12-30).
+LIVE_INDEX_TEXT: Final = "header_v1"
+
+
 def embedding_index_name(base: str = "sec_filings") -> str:
-    """Index name for the configured arm: `base` plus a slug of its identifier."""
-    return f"{base}__{re.sub(r'[^a-z0-9]+', '-', embedding_identifier().lower())}"
+    """Index name for the configured arm and live index text: `base`, the identifier slug, the text."""
+    arm = re.sub(r"[^a-z0-9]+", "-", embedding_identifier().lower())
+    return f"{base}__{arm}__{LIVE_INDEX_TEXT.replace('_', '-')}"
 
 
 def estimate_tokens(text: str) -> int:

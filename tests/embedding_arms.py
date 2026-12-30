@@ -127,7 +127,7 @@ FOUNDRY_COHERE = Arm(
     model=FOUNDRY_MODEL,
     dimension=1024,
     identifier="foundry_cohere:cohere-embed-v5-fast:1024",
-    index_name="sec_filings__foundry-cohere-cohere-embed-v5-fast-1024",
+    index_name="sec_filings__foundry-cohere-cohere-embed-v5-fast-1024__header-v1",
 )
 BEDROCK_COHERE = Arm(
     name="bedrock-cohere-v4",
@@ -135,7 +135,7 @@ BEDROCK_COHERE = Arm(
     model=COHERE_MODEL,
     dimension=1024,
     identifier="bedrock:cohere.embed-v4:0:1024",
-    index_name="sec_filings__bedrock-cohere-embed-v4-0-1024",
+    index_name="sec_filings__bedrock-cohere-embed-v4-0-1024__header-v1",
     env={
         "EMBEDDING_PROVIDER": "bedrock",
         "EMBEDDING_MODEL": COHERE_MODEL,
@@ -149,7 +149,7 @@ BEDROCK_TITAN = Arm(
     model=TITAN_MODEL,
     dimension=1024,
     identifier="bedrock:amazon.titan-embed-text-v2:0:1024",
-    index_name="sec_filings__bedrock-amazon-titan-embed-text-v2-0-1024",
+    index_name="sec_filings__bedrock-amazon-titan-embed-text-v2-0-1024__header-v1",
     env={
         "EMBEDDING_PROVIDER": "bedrock",
         "EMBEDDING_MODEL": TITAN_MODEL,
@@ -163,7 +163,7 @@ AZURE_SMALL = Arm(
     model=AZURE_DEPLOYMENT,
     dimension=1024,
     identifier="azure_openai:embed-3-small:1024",
-    index_name="sec_filings__azure-openai-embed-3-small-1024",
+    index_name="sec_filings__azure-openai-embed-3-small-1024__header-v1",
     env={
         "EMBEDDING_PROVIDER": "azure_openai",
         "EMBEDDING_MODEL": AZURE_DEPLOYMENT,

@@ -153,3 +153,48 @@ def test_index_document_embedding_text_defaults_to_none() -> None:
     assert IndexDocument(id="a", text="t", metadata={"k": 1}).embedding_text is None
     given = IndexDocument(id="a", text="t", metadata={}, embedding_text="head\n\nt")
     assert (given.text, given.embedding_text) == ("t", "head\n\nt")
+
+
+class RecordingStore:
+    """Stands in for the vector store: keeps what `add_documents` receives."""
+
+    def __init__(self) -> None:
+        self.documents: list[IndexDocument] = []
+
+    def add_documents(self, documents: list[IndexDocument]) -> int:
+        self.documents.extend(documents)
+        return len(documents)
+
+    def delete_by_ticker(self, ticker: str) -> int:
+        kept = [doc for doc in self.documents if doc.metadata.get("ticker") != ticker.upper()]
+        deleted = len(self.documents) - len(kept)
+        self.documents = kept
+        return deleted
+
+    def count_documents(self, filters: Any = None) -> int:
+        return len(self.documents)
+
+
+@pytest.mark.parametrize("replace_existing", [True, False], ids=["replace", "keep"])
+def test_live_ingestion_writes_header_v1_documents(
+    monkeypatch: pytest.MonkeyPatch, replace_existing: bool
+) -> None:
+    """test-plan §3 Live ingestion embeds the header: every document `ingest_filing` writes has
+    `embedding_text` = header + blank line + text and metadata `index_text` = `header_v1`; ids
+    and texts equal those of `build_index_documents(filing, index_text="chunk")`."""
+    store = RecordingStore()
+    monkeypatch.setattr(ingestion, "get_vector_store", lambda: store)
+    filing = _filing()
+    expected = _build(filing, index_text="chunk")
+
+    result = ingestion.ingest_filing(filing, replace_existing=replace_existing)
+
+    assert result.success is True
+    assert len(expected.documents) > len(SECTIONS)
+    assert result.documents_written == len(store.documents) == len(expected.documents)
+    assert [doc.id for doc in store.documents] == [doc.id for doc in expected.documents]
+    assert [doc.text for doc in store.documents] == [doc.text for doc in expected.documents]
+    for document in store.documents:
+        header = _header("Apple Inc.", "10-K", "2025-09-27", document.metadata["section_key"])
+        assert document.embedding_text == f"{header}\n\n{document.text}"
+        assert document.metadata["index_text"] == "header_v1"

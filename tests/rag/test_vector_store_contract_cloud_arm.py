@@ -4,7 +4,8 @@ layer C).
 The suite is reused, not copied: every test of `test_vector_store_contract` runs here with the
 settings of the Bedrock Cohere Embed v4 arm (1024-d) and the first store opened on the collection
 name that arm derives from its embedding identifier. That collection is deleted before and after
-each test, so runs never see each other's data.
+each test, so runs never see each other's data. The derived name ends in `__header-v1`, the live
+index text (test-plan §21, amended 2026-12-30 for FR.2).
 """
 
 from __future__ import annotations
