@@ -270,6 +270,7 @@ Alpha-Financial-Analyst.zip
 
 # graphify knowledge-graph output (regenerable via /graphify)
 graphify-out/
+.github/copilot-instructions.md
 
 
 
