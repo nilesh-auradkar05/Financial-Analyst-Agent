@@ -1,6 +1,7 @@
 # ADR-0012 — Ingestion orchestration and external data sources
 
 **Status:** Accepted (2026-10-08) by owner decision D15, after the owner challenged the earlier rejection of Airflow. **Amended 2026-10-11 (ADR-0015):** the demo tier runs monthly plus on demand instead of nightly, with no NAT gateway; the operator was verified as supported.
+**Amendment proposed 2026-12-30 (ADR-0021 §8):** a scheduled container job replaces Airflow on MWAA Serverless (Decision 1 and 3) when that record is approved; the steps, the EDGAR limiter and the data-source decisions stay.
 **Date:** 2026-10-08
 **Related:** SPEC §9; ADR-0004 (edgartools); ADR-0005 (release registry); ADR-0006; ADR-0011; `old_artifacts/docs/LLM_DATAOPS_ALPHA_ANALYST_INTEGRATION_PLAN_v2.md` Phase 4 ("Airflow explicitly rejected", amended by this record).
 

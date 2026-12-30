@@ -1,6 +1,7 @@
 # ADR-0018 — Agent architecture revision: memory tiers, five specialists, MCP tool plane, staged caching, agent NFRs
 
 **Status:** Proposed (2026-11-01) at the owner's request for a system architecture revision. **Renumbered 2026-11-02:** written as "ADR-0016", a number the accepted cloud data and model plane record (2026-10-23) already held; this file and every reference to it now use ADR-0018. **Extends ADR-0017** (accepted 2026-10-31): where the two overlap, ADR-0017 governs until the owner rules on the two open points under "Relation to ADR-0017". Acceptance by the owner records the SPEC §3.z scope change this record carries (SPEC v1.5). Implementation is gated: S7.1–S7.12 (including ADR-0017's three-agent split, S7.6) and Gate D before any phase beyond the behavior-preserving refactor; adoption only on Gate F (a paired comparison on the frozen release).
+**Not adopted (proposed 2026-12-30):** closed by ADR-0021 when that record is approved.
 **Date:** 2026-11-01
 **Related:** SPEC §§2, 3, 5, 8, 11.1, 11.3, 11.4, 12 (S11), 16; test-plan §23; ADR-0017 (agent topology and execution memory, the baseline this record refines); sprint-plan S11; ADR-0009 (provider ladder), ADR-0010 (identity, authorization as data), ADR-0012 (EDGAR limiter), ADR-0013 (fencing, caches), ADR-0015 (demo tier stores); design companion `docs/agent-architecture.md`; `docs/production-scale-architecture.md` (the worker this revision runs inside).
 
