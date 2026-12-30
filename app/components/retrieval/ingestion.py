@@ -35,7 +35,7 @@ from langsmith import get_current_run_tree
 from loguru import logger
 
 from app.cache import filing_results
-from app.components.retrieval.embeddings import estimate_tokens
+from app.components.retrieval.embeddings import LIVE_INDEX_TEXT, estimate_tokens
 from app.components.retrieval.sections import (
     DEFAULT_SECTIONS,
     SECTION_ITEM_TITLES,
@@ -361,7 +361,9 @@ def ingest_filing(
         if deleted:
             logger.info(f"Deleted {deleted} existing chunks")
 
-    build_result = build_index_documents(filing=filing, sections=sections)
+    build_result = build_index_documents(
+        filing=filing, sections=sections, index_text=LIVE_INDEX_TEXT
+    )
     if run := get_current_run_tree():
         run.metadata.update(section_caps=build_result.section_caps)
 

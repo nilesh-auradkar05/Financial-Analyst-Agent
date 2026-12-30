@@ -2,7 +2,7 @@
 
 Run under the arm's settings (EMBEDDING_*): the release's filings are chunked as the live
 ingestion chunks them and written to `--collection`, with the chunk text or the contextual header
-(`header_v1`) as the text that is embedded. The live index `sec_filings` is never written.
+(`header_v1`) as the text that is embedded. Only bench indexes (`sec_filings_bench_*`) are written.
 """
 
 from __future__ import annotations
@@ -15,13 +15,13 @@ from typing import Any, Literal, get_args
 from app.components.retrieval.opensearch_store import OpenSearchVectorStore
 from evaluation.retrieval_diagnostics import rebuild_chunks
 
-LIVE_INDEX = "sec_filings"
+BENCH_PREFIX = "sec_filings_bench_"
 IndexText = Literal["chunk", "header_v1"]
 
 
 def _refuse_live_index(collection: str) -> None:
-    if collection == LIVE_INDEX:
-        raise ValueError(f"refusing to write the live index {LIVE_INDEX!r}; name a bench index")
+    if not collection.startswith(BENCH_PREFIX):
+        raise ValueError(f"refusing to write {collection!r}: only {BENCH_PREFIX}* indexes are built")
 
 
 def build_release_index(
