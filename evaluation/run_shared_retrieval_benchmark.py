@@ -55,15 +55,25 @@ RETRIEVAL_METHODS: tuple[str, ...] = (
     "dense_rerank",
     "hybrid_rerank",
     "dense_rerank_15",
+    "dense_rerank_15_section_floor",
 )
 # Rerank method -> (candidate source, candidate pool).
-_RERANK_ARMS: dict[str, tuple[Literal["dense", "hybrid"], int]] = {
+_RERANK_ARMS: dict[str, tuple[Literal["dense", "hybrid", "dense_section_floor"], int]] = {
     "dense_rerank": ("dense", RERANK_CANDIDATE_POOL),
     "hybrid_rerank": ("hybrid", RERANK_CANDIDATE_POOL),
     "dense_rerank_15": ("dense", 15),
+    "dense_rerank_15_section_floor": ("dense_section_floor", 15),
 }
 BENCHMARK_KS: tuple[int, ...] = (5, 10)
-_RANKED_METRICS = ("pass", "recall", "precision", "mrr", "ndcg", "section_recall", "keyword_hit_rate")
+_RANKED_METRICS = (
+    "pass",
+    "recall",
+    "precision",
+    "mrr",
+    "ndcg",
+    "section_recall",
+    "keyword_hit_rate",
+)
 
 
 class MethodSpec(BaseModel):
@@ -237,9 +247,7 @@ def _search(store: Any, case: AnchoredCase, method: str) -> SearchResult:
     )
 
 
-def _timed_search(
-    store: Any, case: AnchoredCase, method: str
-) -> tuple[SearchResult, float]:
+def _timed_search(store: Any, case: AnchoredCase, method: str) -> tuple[SearchResult, float]:
     started = time.perf_counter()
     result = _search(store, case, method)
     return result, (time.perf_counter() - started) * 1000
@@ -259,7 +267,9 @@ def run_anchored_benchmark(
 ) -> dict[str, Any]:
     """Run every fixture case through one retrieval method and score it (retrieval-benchmark §7)."""
     if retrieval_method not in RETRIEVAL_METHODS:
-        raise ValueError(f"retrieval_method must be one of {RETRIEVAL_METHODS}: {retrieval_method!r}")
+        raise ValueError(
+            f"retrieval_method must be one of {RETRIEVAL_METHODS}: {retrieval_method!r}"
+        )
     if not backend:
         raise ValueError("backend must not be empty")
 
@@ -299,11 +309,7 @@ def run_anchored_benchmark(
     summary_metrics = {
         str(k): {
             name: _mean(
-                [
-                    value
-                    for case in cases
-                    if (value := case["metrics"][str(k)][name]) is not None
-                ]
+                [value for case in cases if (value := case["metrics"][str(k)][name]) is not None]
             )
             for name in _RANKED_METRICS
         }
@@ -354,8 +360,7 @@ def _run_anchored_cli(args: argparse.Namespace, parser: argparse.ArgumentParser)
         "evidence_release": args.evidence_release,
         "chunker": {"chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP},
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "compression_level": os.getenv("OPENSEARCH_COMPRESSION_LEVEL")
-        or DEFAULT_COMPRESSION_LEVEL,
+        "compression_level": os.getenv("OPENSEARCH_COMPRESSION_LEVEL") or DEFAULT_COMPRESSION_LEVEL,
     }
     result = run_anchored_benchmark(
         fixture,
@@ -380,13 +385,11 @@ def main() -> None:
         help=(
             "Method name to run. May be passed multiple times. Defaults to all configured methods. "
             "For an anchored fixture, pass exactly one of: dense, section_aware, hybrid, "
-            "dense_rerank, hybrid_rerank, dense_rerank_15."
+            "dense_rerank, hybrid_rerank, dense_rerank_15, dense_rerank_15_section_floor."
         ),
     )
     parser.add_argument("--backend", choices=["opensearch"], default="opensearch")
-    parser.add_argument(
-        "--collection", help="OpenSearch index to search (anchored fixture)."
-    )
+    parser.add_argument("--collection", help="OpenSearch index to search (anchored fixture).")
     parser.add_argument("--output", type=Path, help="Result file (anchored fixture).")
     parser.add_argument("--source-dir", type=Path, default=DEFAULT_SOURCE_DIR)
     parser.add_argument("--evidence-release", help="Evidence release id, recorded as provenance.")

@@ -1,8 +1,8 @@
-"""Report what the filings step's topic queries retrieve at candidate pools of 15 and 50.
+"""Report what the filings step's topic queries retrieve at candidate pools of 15 and 50, and routed.
 
 Runs the app's four topic queries for each ticker through `search_reranked` on one index, keeping
-the top 3 per pool, and reports the pools' agreement and how often the top 3 sit in the topic's
-expected section (docs/test-plan.md §25, docs/sprint-plan.md FR.0 and FR.1). No chunk text is kept.
+the top 3 per pool and for a pool of 15 drawn from the topic's section (`15_routed`), and reports
+the pools' agreement and how often the top 3 sit in the topic's expected section (docs/test-plan.md §25, docs/sprint-plan.md FR.0 and FR.1). No chunk text is kept.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from app.agents.graph import FILING_TOPIC_QUERIES
+from app.agents.graph import FILING_TOPIC_QUERIES, FILING_TOPIC_SECTIONS
 from app.components.retrieval.embeddings import embedding_identifier
 from app.components.retrieval.opensearch_store import OpenSearchVectorStore
 from app.components.retrieval.reranked_hybrid_retrieve import (
@@ -23,15 +23,12 @@ from app.components.retrieval.reranked_hybrid_retrieve import (
 )
 
 POOLS = (15, 50)
+ROUTED = "15_routed"
+ROUTED_POOL = 15
 TOP_K = 3
 DEFAULT_TICKERS = ("AAPL", "MSFT", "NVDA")
-# Topic, in FILING_TOPIC_QUERIES order, and the section its passages should come from.
-TOPICS = (
-    ("overview", "business"),
-    ("risk", "risk_factors"),
-    ("financial_performance", "md&a"),
-    ("competition", "business"),
-)
+# Topic names, in FILING_TOPIC_QUERIES order.
+TOPICS = ("overview", "risk", "financial_performance", "competition")
 
 
 def _company_name(store: Any, ticker: str) -> str:
@@ -52,7 +49,8 @@ def run_app_filings_workload(
     cases: list[dict[str, Any]] = []
     for ticker in tickers:
         company = _company_name(store, ticker)
-        for template, (topic, section) in zip(FILING_TOPIC_QUERIES, TOPICS, strict=True):
+        for template, topic in zip(FILING_TOPIC_QUERIES, TOPICS, strict=True):
+            section = FILING_TOPIC_SECTIONS[template]
             query = template.format(company=company)
             case: dict[str, Any] = {
                 "ticker": ticker,
@@ -60,7 +58,10 @@ def run_app_filings_workload(
                 "query": query,
                 "expected_section": section,
             }
-            for pool in POOLS:
+            for arm, pool, section_key in (
+                *((str(pool), pool, None) for pool in POOLS),
+                (ROUTED, ROUTED_POOL, section),
+            ):
                 result = search_reranked(
                     store,
                     query=query,
@@ -69,9 +70,10 @@ def run_app_filings_workload(
                     candidates="dense",
                     candidate_pool=pool,
                     reranker=reranker,
+                    section_key=section_key,
                 )
                 assert result.trace is not None
-                case[str(pool)] = {
+                case[arm] = {
                     "top3": [
                         {
                             "chunk_id": chunk.id,
@@ -82,16 +84,18 @@ def run_app_filings_workload(
                     ],
                     "trace": result.trace.model_dump(),
                 }
-            kept = [{row["chunk_id"] for row in case[str(pool)]["top3"]} for pool in POOLS]
+            kept = [{row["chunk_id"] for row in case[arm]["top3"]} for arm in (*map(str, POOLS), ROUTED)]
             case["top3_agreement"] = len(kept[0] & kept[1]) / TOP_K
+            routed = case[ROUTED]
+            routed["top3_agreement_vs_50"] = len(kept[2] & kept[1]) / TOP_K
+            routed["short_pool"] = len(routed["trace"]["candidates"]) < ROUTED_POOL
+            routed["fallback"] = routed["trace"]["section_key"] is None
             cases.append(case)
 
     section_hit_rate = {}
-    for pool in POOLS:
-        rows = [
-            (case["expected_section"], row) for case in cases for row in case[str(pool)]["top3"]
-        ]
-        section_hit_rate[str(pool)] = (
+    for arm in (*map(str, POOLS), ROUTED):
+        rows = [(case["expected_section"], row) for case in cases for row in case[arm]["top3"]]
+        section_hit_rate[arm] = (
             sum(row["section_key"] == section for section, row in rows) / len(rows)
             if rows
             else None
@@ -108,13 +112,20 @@ def run_app_filings_workload(
                 sum(case["top3_agreement"] for case in cases) / len(cases) if cases else None
             ),
             "section_hit_rate": section_hit_rate,
+            "routed_mean_top3_agreement": (
+                sum(case[ROUTED]["top3_agreement_vs_50"] for case in cases) / len(cases)
+                if cases
+                else None
+            ),
+            "routed_short_pools": sum(case[ROUTED]["short_pool"] for case in cases),
+            "routed_fallbacks": sum(case[ROUTED]["fallback"] for case in cases),
         },
     }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Report the app's filings queries at pools 15 and 50."
+        description="Report the app's filings queries at pools 15 and 50 and section-routed."
     )
     parser.add_argument("--collection", required=True, help="OpenSearch index to search.")
     parser.add_argument("--ticker", action="append", dest="tickers", help="Repeatable.")

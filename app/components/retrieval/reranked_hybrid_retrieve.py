@@ -1,7 +1,9 @@
 """Rerank a dense or hybrid candidate pool with hosted Cohere Rerank on Microsoft Foundry.
 
 Two-stage retrieval: the store's top `candidate_pool` (50 by default) under the ticker and
-filing-type filters (dense `search` or fused `search_hybrid`), scored in one rerank call, best K kept. Fails closed: if the reranker
+filing-type filters (dense `search` or fused `search_hybrid`), scored in one rerank call, best K kept.
+A `section_key` narrows the candidates to one filing section, and `dense_section_floor` tops up a
+dense pool with the best chunk of each canonical section it lacks. Fails closed: if the reranker
 cannot run, it raises instead of returning unreranked chunks, because a silent fallback is how
 mislabeled result files happen.
 """
@@ -11,12 +13,14 @@ from __future__ import annotations
 import math
 import time
 from collections import Counter
+from dataclasses import replace
 from typing import Any, Literal, Optional, Protocol
 
 import httpx
 from pydantic import BaseModel, ConfigDict, computed_field
 
 from app.components.retrieval.embeddings import RequestPacer, estimate_tokens
+from app.components.retrieval.sections import CANONICAL_SECTIONS
 from app.components.retrieval.vector_store import RetrievedChunk, SearchFilters, SearchResult
 from app.config import settings
 
@@ -65,7 +69,8 @@ class RetrievalTrace(BaseModel):
     query: str
     ticker: str
     filing_type: str | None
-    candidate_source: Literal["dense", "hybrid"]
+    section_key: str | None
+    candidate_source: Literal["dense", "hybrid", "dense_section_floor"]
     candidate_pool: int
     candidates: list[TraceCandidate]
     kept_dense_ranks: list[int]
@@ -170,6 +175,36 @@ class FoundryCohereReranker:
         return [scores[index] for index in range(count)]
 
 
+def _section_floor_pool(
+    store: Any, query: str, filters: SearchFilters, candidate_pool: int
+) -> list[RetrievedChunk]:
+    """The dense top `candidate_pool`, with each canonical section it lacks entering through its
+    best chunk (best score first) and costing the section holding the most chunks its lowest one
+    (ties: the section whose lowest chunk ranks lower). The store's order is kept until a section
+    is added; then the pool is ordered by dense score, then chunk id."""
+
+    def order(chunk: RetrievedChunk) -> tuple[float, str]:
+        return (-chunk.relevance_score, chunk.id)
+
+    pool = list(store.search(query, filters=filters, n_results=candidate_pool).chunks)
+    present = {chunk.metadata.get("section_key") for chunk in pool}
+    best = [
+        store.search(query, filters=replace(filters, section_key=section), n_results=1).chunks
+        for section in CANONICAL_SECTIONS
+        if section not in present
+    ]
+    additions = sorted((chunks[0] for chunks in best if chunks), key=order)
+    for added in additions:
+        by_section: dict[Any, list[RetrievedChunk]] = {}
+        for chunk in pool:
+            by_section.setdefault(chunk.metadata.get("section_key"), []).append(chunk)
+        most = max(len(chunks) for chunks in by_section.values())
+        lowest = [chunks[-1] for chunks in by_section.values() if len(chunks) == most]
+        pool.remove(max(lowest, key=pool.index))
+        pool = sorted([*pool, added], key=order)
+    return pool
+
+
 def search_reranked(
     store: Any,
     *,
@@ -177,23 +212,34 @@ def search_reranked(
     ticker: str,
     filing_type: Optional[str] = None,
     top_k: int = 10,
-    candidates: Literal["dense", "hybrid"] = "dense",
+    candidates: Literal["dense", "hybrid", "dense_section_floor"] = "dense",
     reranker: Optional[RerankerLike] = None,
     candidate_pool: int = RERANK_CANDIDATE_POOL,
+    section_key: Optional[str] = None,
 ) -> SearchResult:
-    """Rerank the store's top `candidate_pool` dense or hybrid candidates and return the best `top_k`.
+    """Rerank the store's top `candidate_pool` candidates and return the best `top_k`.
 
-    Equal scores keep candidate order. Raises `RerankedHybridSearchUnavailableError` when the
-    reranker is unconfigured or fails; no unreranked result is ever returned.
+    With a `section_key` the candidates come from that section, or from the whole filing when the
+    section has none; the trace records the filter actually applied. Equal scores keep candidate
+    order. Raises `RerankedHybridSearchUnavailableError` when the reranker is unconfigured or
+    fails; no unreranked result is ever returned.
     """
 
     started = time.perf_counter()
-    search = store.search if candidates == "dense" else store.search_hybrid
-    pool: list[RetrievedChunk] = search(
-        query,
-        filters=SearchFilters(ticker=ticker, filing_type=filing_type),
-        n_results=candidate_pool,
-    ).chunks
+    filters = SearchFilters(ticker=ticker, filing_type=filing_type)
+    applied_section: str | None = None
+    if candidates == "dense_section_floor":
+        pool = _section_floor_pool(store, query, filters, candidate_pool)
+    else:
+        search = store.search if candidates == "dense" else store.search_hybrid
+        pool = []
+        if section_key is not None:
+            pool = search(
+                query, filters=replace(filters, section_key=section_key), n_results=candidate_pool
+            ).chunks
+            applied_section = section_key if pool else None
+        if not pool:
+            pool = search(query, filters=filters, n_results=candidate_pool).chunks
 
     chunks: list[RetrievedChunk] = []
     scored: list[tuple[int, tuple[RetrievedChunk, float]]] = []
@@ -228,6 +274,7 @@ def search_reranked(
         query=query,
         ticker=ticker,
         filing_type=filing_type,
+        section_key=applied_section,
         candidate_source=candidates,
         candidate_pool=candidate_pool,
         candidates=[

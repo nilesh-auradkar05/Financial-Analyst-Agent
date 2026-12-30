@@ -301,6 +301,10 @@ FILING_TOPIC_QUERIES: tuple[str, ...] = (
     "{company} financial performance revenue",
     "{company} competition market position",
 )
+# The filing section each topic query's passages should come from.
+FILING_TOPIC_SECTIONS: dict[str, str] = dict(
+    zip(FILING_TOPIC_QUERIES, ("business", "risk_factors", "md&a", "business"), strict=True)
+)
 
 
 def _filing_error(code: str, message: str) -> dict:
