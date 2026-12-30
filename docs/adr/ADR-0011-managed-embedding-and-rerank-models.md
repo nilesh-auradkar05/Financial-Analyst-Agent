@@ -127,6 +127,7 @@ Recorded before the CM-6e confirmation run.
 - **Decision:** what a chunk is embedded from becomes a declared benchmark axis, `index_text` (retrieval-benchmark §7f, §8). `chunk` is the chunk text alone (every index before FR.2); `header_v1` prefixes a deterministic header (company, form, fiscal period end, full 10-K item title). The stored text, chunk IDs, citations and the reranker's input stay the chunk text.
 - **Why:** the FR.0/§7d trace and the `rb2` diagnostics put the filings recall loss on vocabulary gaps (18–19 of 19 misses); a chunk that never names its company, period or item cannot match a query that does. The header adds that context without a model call or a chunking change.
 - **Consequences:** a benchmark index per index text; a comparison across index texts is valid only with everything else equal. Live ingestion keeps `chunk` unless FR.2 is adopted; adoption needs an index-release bump and a re-ingest of the indexed tickers, because chunks of both texts in one index would rank on different scales.
+- **Adopted 2026-12-30 (owner):** `header_v1` beat the `rb2` baseline on `recall@10` by +0.0833, CI [+0.0379, +0.1364] (retrieval-benchmark §7f). The release bump is the index name: derived live index names gain the index text (`sec_filings__foundry-cohere-cohere-embed-v5-fast-1024__header-v1`), so the switch writes a fresh index and the `chunk` index stays untouched, which makes rollback a code revert. Benchmark index names are unchanged.
 
 ## Verify before implementation
 
