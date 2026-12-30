@@ -170,6 +170,7 @@ class OpenSearchVectorStore(RetrievalStore):
                 id=doc.id,
                 text=doc.text,
                 metadata=_sanitize_metadata(doc.metadata),
+                embedding_text=doc.embedding_text,
             )
             for doc in documents
             if doc.text.strip()
@@ -183,7 +184,9 @@ class OpenSearchVectorStore(RetrievalStore):
                 raise ValueError(f"Document {doc.id!r} is missing required metadata: {missing}")
 
         self._ensure_index()
-        vectors = self._embeddings.embed_documents([doc.text for doc in normalized_documents])
+        vectors = self._embeddings.embed_documents(
+            [doc.embedding_text or doc.text for doc in normalized_documents]
+        )
 
         actions = [
             {

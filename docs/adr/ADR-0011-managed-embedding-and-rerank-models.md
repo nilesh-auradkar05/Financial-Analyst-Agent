@@ -122,6 +122,12 @@ Recorded before the CM-6e confirmation run.
 - **Candidate pool:** the app's filings step reranks the top 15 dense candidates per query instead of 50. The declared benchmark methods `dense_rerank` and `hybrid_rerank` (retrieval-benchmark §7c) keep 50, so committed results stay reproducible; the single-axis run in retrieval-benchmark §7d records what 15 costs in quality.
 - **Filing result cache:** per process, keyed by ticker, company name and retrieval configuration, 1 h TTL, cleared when the ticker is ingested in the process; empty and dense-fallback results are not cached (test-plan §13). It is an early in-process slice of the SPEC §11.3 RetrievalCache; S7.9 moves it to the shared cache store with index-release keys.
 
+## Amendment 2026-12-29 — index text axis (FR.2, owner decision)
+
+- **Decision:** what a chunk is embedded from becomes a declared benchmark axis, `index_text` (retrieval-benchmark §7f, §8). `chunk` is the chunk text alone (every index before FR.2); `header_v1` prefixes a deterministic header (company, form, fiscal period end, full 10-K item title). The stored text, chunk IDs, citations and the reranker's input stay the chunk text.
+- **Why:** the FR.0/§7d trace and the `rb2` diagnostics put the filings recall loss on vocabulary gaps (18–19 of 19 misses); a chunk that never names its company, period or item cannot match a query that does. The header adds that context without a model call or a chunking change.
+- **Consequences:** a benchmark index per index text; a comparison across index texts is valid only with everything else equal. Live ingestion keeps `chunk` unless FR.2 is adopted; adoption needs an index-release bump and a re-ingest of the indexed tickers, because chunks of both texts in one index would rank on different scales.
+
 ## Verify before implementation
 
 - Bedrock batch support for Cohere Embed v4; Foundry deployment of Cohere Embed v4 at 1024 dimensions.

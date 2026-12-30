@@ -28,7 +28,7 @@ import asyncio
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langsmith import get_current_run_tree
@@ -38,6 +38,7 @@ from app.cache import filing_results
 from app.components.retrieval.embeddings import estimate_tokens
 from app.components.retrieval.sections import (
     DEFAULT_SECTIONS,
+    SECTION_ITEM_TITLES,
     CanonicalSection,
     canonicalize_section_name,
     fallback_section,
@@ -154,11 +155,20 @@ def _build_section_lookup(filing: Filing) -> dict[str, tuple[str, Any]]:
     return lookup
 
 
+def _contextual_header(
+    *, company: str, form: str, report_date: str | None, descriptor: CanonicalSection
+) -> str:
+    title = SECTION_ITEM_TITLES.get(descriptor.key, descriptor.display_name)
+    period = f" for the fiscal year ended {report_date}" if report_date else ""
+    return f"{company} {form}{period}. {title}."
+
+
 def build_index_documents(
     filing: Filing,
     sections: list[str] | None = None,
     *,
     fetched_at: datetime | None = None,
+    index_text: Literal["chunk", "header_v1"] = "chunk",
 ) -> BuildDocumentsResult:
     """Chunk the requested sections of a filing into index documents.
 
@@ -166,6 +176,8 @@ def build_index_documents(
         filing: Parsed filing whose sections are chunked.
         sections: Section names to index (defaults to DEFAULT_SECTIONS).
         fetched_at: Fetch time stored per chunk as `fetched_at` (SPEC 7.y); default now (UTC).
+        index_text: `header_v1` embeds each chunk behind a header naming company, form, period
+            and item (retrieval-benchmark 7f); `chunk` embeds the chunk text alone.
     """
     stamp = fetched_at or datetime.now(timezone.utc)
     if stamp.tzinfo is None:
@@ -176,6 +188,7 @@ def build_index_documents(
     filing_type = _required_metadata(filing.metadata, "filing_type").upper()
     filing_date = _required_metadata(filing.metadata, "filing_date")
     company_name = getattr(filing.metadata, "company_name", None)
+    report_date = getattr(filing.metadata, "report_date", None)
     accession_number = _required_metadata(filing.metadata, "accession_number")
     source_url = _source_url(filing.metadata)
 
@@ -235,6 +248,16 @@ def build_index_documents(
             f"cap_tokens={cap_tokens} kept_chars={cap['kept_chars']} capped={cap['capped']}",
         )
         parent_section_id = f"{document_id}:{descriptor.key}"
+        header = (
+            _contextual_header(
+                company=company_name or ticker,
+                form=filing_type,
+                report_date=report_date,
+                descriptor=descriptor,
+            )
+            if index_text == "header_v1"
+            else None
+        )
 
         for chunk_idx, chunk_txt in enumerate(chunks):
             chunk_id = _build_chunk_id(accession_number, descriptor.key, chunk_idx)
@@ -254,6 +277,7 @@ def build_index_documents(
                 "parent_section_id": parent_section_id,
                 "document_id": document_id,
                 "fetched_at": fetched_at_iso,
+                "index_text": index_text if header else None,
             }
             metadata = {k: v for k, v in metadata.items() if v is not None}
             documents.append(
@@ -261,6 +285,7 @@ def build_index_documents(
                     id=chunk_id,
                     text=chunk_txt,
                     metadata=metadata,
+                    embedding_text=f"{header}\n\n{chunk_txt}" if header else None,
                 )
             )
 

@@ -46,6 +46,7 @@ class IndexDocument:
     id: str
     text: str
     metadata: dict[str, Any] = field(default_factory=dict)
+    embedding_text: str | None = None
 
 @dataclass(frozen=True, slots=True)
 class SearchFilters:

@@ -90,7 +90,10 @@ def classify_miss(
 
 
 def rebuild_chunks(
-    release_id: str, *, registry_root: Path = Path("artifacts/dataops")
+    release_id: str,
+    *,
+    registry_root: Path = Path("artifacts/dataops"),
+    index_text: Literal["chunk", "header_v1"] = "chunk",
 ) -> dict[str, IndexDocument]:
     chunks: dict[str, IndexDocument] = {}
     bundle = load_evidence_release_records(release_id, registry_root=registry_root)
@@ -114,7 +117,7 @@ def rebuild_chunks(
                 for name, section in payload["sections"].items()
             },
         )
-        for document in build_index_documents(filing).documents:
+        for document in build_index_documents(filing, index_text=index_text).documents:
             chunks[document.id] = document
     return chunks
 
