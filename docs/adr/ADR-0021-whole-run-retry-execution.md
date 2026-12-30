@@ -12,7 +12,7 @@
 ADR-0017 resumes a crashed run at the failed agent, using fenced checkpoints, an effect journal and handoff envelopes. That is seven sprints of work (S7.3 to S7.6, S7.8, S7.10, S7.12) for this saving:
 
 - A memo costs an estimated $0.014 to generate (`docs/cloud-deployment.md` §7).
-- The recorded live runs after FILINGS-LATENCY took 22 to 79 seconds.
+- The recorded live runs after FILINGS-LATENCY took 22 to 79 seconds for an indexed ticker, and 55 to 171 seconds when the filing had to be ingested first. Ingested chunks are already durable, so a retry does not repeat a finished ingestion.
 - The demo tier is sized for about 20 sessions a month.
 
 The real gaps are simpler. Jobs run in the API process, so a restart leaves them `running` for ever, and the job store is one JSON file that is replaced by an empty one if it cannot be parsed.
