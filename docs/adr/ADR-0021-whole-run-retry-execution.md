@@ -1,6 +1,6 @@
 # ADR-0021 — Durable execution by whole-run retry from the stored snapshot
 
-**Status:** Proposed (2026-12-30). The owner agreed to the direction on 2026-12-30; this record takes effect when the owner approves this text for main.
+**Status:** Accepted (2026-12-31) by owner decision. Not implemented yet; the sprints are in `docs/sprint-plan.md`, "Evidence-first reorder".
 **Date:** 2026-12-30
 **Supersedes in part:** ADR-0017 (§1 T2 tier, §2 three-agent split, §3 checkpoints and effect journal, §4 contracts, the §5 rules on checkpoints, per-run model pinning and `graph_version`, §7 resume metrics). ADR-0017's revise loop, T3 write rule and "a memo is never evidence" stay.
 **Amends:** ADR-0012 (scheduler), ADR-0013 and ADR-0015 (no LangGraph checkpointer).
@@ -71,4 +71,5 @@ Reconsider an agent split, an MCP gateway or longer-term memory only with a meas
 - `app/execution/`, `app/tools/`, `app/mcp/` and `app/memory/` are not created.
 - Suite R6 (resume matrix) is replaced by the retry cases of S7.7.
 - Gap G14 closes in S7.7. Gap G15 no longer applies, because there is no checkpointer.
-- **Text still to change with this record:** SPEC §§0, 2, 3, 5, 8.1a, 8.1b, 8.7, 8.8, 11.1 (Gate F), 11.3 (S11 stages), 12 and 16; test-plan §20 (retry rows), §22 (reduced) and §23 (retired); `docs/cloud-deployment.md` §§3.1, 5 and 9; `docs/production-scale-architecture.md` §6.1a; `docs/agent-architecture.md` (archived).
+- Applied with this record: SPEC v1.6 §§0, 2, 3, 5, 8, 11.1, 11.3, 12, 16; test-plan §§20, 22, 23.
+- Still to change, in CLEAN-1: `docs/cloud-deployment.md` §§3.1, 5 and 9, `docs/production-scale-architecture.md` §6.1a, README links, and the archiving of `docs/agent-architecture.md`. Until then ADR-0021 governs over their text.

@@ -1,8 +1,8 @@
 # ADR-0020 — Evidence delivery and claim verification
 
-**Status:** Proposed (2026-12-30). The owner agreed to the direction on 2026-12-30; this record takes effect when the owner approves this text for main.
+**Status:** Accepted (2026-12-31) by owner decision. Not implemented yet; the sprints are in `docs/sprint-plan.md`, "Evidence-first reorder".
 **Date:** 2026-12-30
-**Amends:** SPEC §§5, 7, 8.5, 11.1 (Gate D), 11.2 (text changes listed under Consequences; not yet applied).
+**Amends:** SPEC §§5, 7, 8.5, 11.1 (Gate D), 11.2 (applied in SPEC v1.6).
 **Related:** ADR-0004 (SEC parsing), ADR-0005 (evidence releases), ADR-0011 (embedding and rerank), ADR-0021 (uses the stored snapshot); sprint-plan S6.7 to S6.12.
 
 ## Context
@@ -52,4 +52,4 @@ The baseline above stays as a historical record and as the `eval-replay` referen
 - Reported grounding rates will probably fall, because the check becomes stricter. Old and new rates are not comparable.
 - Replay needs a new evidence release with live-shaped chunks and XBRL facts. Releases 0.1.0 and 0.2.0 stay unchanged.
 - FR.3 is cancelled.
-- **Text still to change with this record:** SPEC §5 (XBRL facts, claim schema), §7 (stored snapshot, citation provenance), §8.5 (no contradicted claim in `completed`), §11.1 (Gate D), §11.2 (mutation suite); test-plan §§7, 11, 13 and 14 (new rows before each red commit).
+- Applied with this record: SPEC v1.6 §§5, 7.w, 8.5, 11.1, 11.2; test-plan §§7, 11, 13, 14.

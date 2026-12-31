@@ -32,14 +32,14 @@ Every sprint in `sprint-plan.md` lists its cases by layer and closes only when e
 | Layer | Code | Exercises | May use | Never |
 | --- | --- | --- | --- | --- |
 | Unit | U | One module through its public functions | Faithful in-memory fakes | Network, containers, clocks it cannot control |
-| Contract | C | A protocol (`RetrievalStore`, `RunStore`, `JobQueue`, `EffectJournal`, checkpointer) against every adapter | The same suite run per adapter | A test that only one adapter sees |
-| Integration | I | Two or more real components wired together | Local stand-ins: OpenSearch container, SQLite saver, DynamoDB Local, ElasticMQ, a development JWT issuer, provider stand-ins | Cloud credentials |
-| Fault injection | F | Crash, zombie and outage behaviour at named boundaries | `FAIL_AT=<agent>.<node>:<pre\|post>-effect`, `kill -9` of a worker process, paused workers, forced breaker states | Sleeps as synchronization; probabilistic failures without a seed |
+| Contract | C | A protocol (`RetrievalStore`, `RunStore`, `JobQueue`) against every adapter | The same suite run per adapter | A test that only one adapter sees |
+| Integration | I | Two or more real components wired together | Local stand-ins: OpenSearch container, DynamoDB Local, ElasticMQ, a development JWT issuer, provider stand-ins | Cloud credentials |
+| Fault injection | F | Crash, zombie and outage behaviour at named boundaries | `kill -9` of a worker process at a named step, paused workers | Sleeps as synchronization; probabilistic failures without a seed |
 | End to end | E2E | The public API through the compiled graph to a terminal status | Replay of a frozen evidence release; stand-ins as in I | Live evidence (it would make the oracle drift) |
 | Quality | Q | Paired, single-axis comparison on frozen evidence (`retrieval-benchmark.md`, SPEC §11.2) | The eval registry; the comparator | More than one changed axis; live evidence for an approved claim |
 | Performance | P | Latency, concurrency and cost against a stated budget | Recorded artifacts with model and release named | Comparing runs that differ in model or network path |
 | Live | L | Deployed or paid resources (S10, CM) | Owner-approved resources; cost recorded | Being quoted as an approved baseline |
-| Regression | R | The standing suites R1–R6 defined in sprint-plan "Sprint contract" | — | Skipping a suite the contract applies to the sprint |
+| Regression | R | The standing suites R1–R5 defined in sprint-plan "Sprint contract" | — | Skipping a suite the contract applies to the sprint |
 
 ---
 
@@ -260,6 +260,13 @@ Definitions: retrieval-benchmark §7a. A miss is a gold anchor not covered at K=
 | Abbreviated scales in evidence (VERIFY-UNITS) | "$3.2B", "$450M", "$12K", "3.2bn" and "$4.25 trillion" in news, market data or filing text count at their stated scale, so a correct "$3.2 billion" claim citing "$3.2B" stays supported |
 | Unscaled claim figures unchanged (VERIFY-UNITS) | Claim figures without a scale ("$37.32", "12.5%", "2025", "8 of 9") keep today's matching against evidence numbers as written |
 | Personalized advice request | no buy/sell directive |
+| Prompt text equals graded text (S6.7, ADR-0020) | For every registry entry, the text placed in the draft and revise prompts is the text the verifier grades; no source appears a second time in another form |
+| Source over budget (S6.7) | A source that does not fit the token budget is absent from the prompt and from the graded registry, and one log line names it without its text |
+| Reported figure from XBRL (S6.10) | A reported metric in the declared list is a registry entry with concept, period, unit, value and accession; the value equals the filed fact |
+| Period and unit selection (S6.10) | With quarterly, annual and restated facts for one concept, the entry is the fact of the requested fiscal period in the latest filing, in its filed unit |
+| Missing fact (S6.10) | A metric the company does not report is listed as a gap; no value is estimated or taken from another period |
+| Numeric claim check (S6.11) | A typed claim is supported only when metric, period, direction and value, at the stated precision, match the cited fact; changing any one of them makes it contradicted, with a reason naming the field |
+| Text claim without a validated check (S6.11) | It is reported as unverified and counted apart from grounded claims |
 | Language | cautious analytical phrasing; no guaranteed return language |
 
 ---
@@ -312,10 +319,12 @@ Observed through `run_agent` on a frozen evidence release; no live network.
 | Orphan citation | Any `[N]` outside the registry → `passed=False`, `orphan_citations=[N]`, status `degraded` |
 | Bracketed year is not a citation | `[2024]` in prose is not counted as a citation index |
 | Layering | `app/` has no import from `evaluation/` (CI grep) |
+| Every topic is present (S6.7, ADR-0020) | When each filing topic query returns chunks, the registry holds at least one chunk of each topic, whatever the rerank scores of the other topics are |
+| No contradicted claim in a completed memo (S6.11) | A contradicted claim is revised or removed; a memo that still holds one is `degraded`, never `completed` |
 | Repair loop bounded (S6.4; amended 2026-11-01, ADR-0017) | At most 3 drafts (`revision` ≤ 2); the loop exits on the first `passed=True`; the number of drafts is returned in the response and counts drafts, never job attempts |
 | Early stop without improvement (S6.4, ADR-0017) | With a faithful fake verifier whose grounded rate does not rise between draft 1 and draft 2, no third draft is requested; with a rate that rises, the loop continues to the bound |
 | Not converged (S6.4, ADR-0017) | A run that ends without a pass returns the best draft by grounded rate with uncited claims removed, status `degraded`, never `completed`; ties keep the earlier draft |
-| Revision carries only failed claims (S7.6) | The Reviewer → Analyst envelope lists exactly the unsupported or orphan claim ids of the last verification; the revise prompt receives those claims and the pinned snapshot, nothing else from the earlier report |
+| Revision carries only failed claims (S6.4; restated 2026-12-31) | The revise prompt receives exactly the unsupported or orphan claims of the last verification, the previous draft and the run's own evidence, nothing else from the verification report |
 | Repair improves or holds | On the frozen release, paired per-case `grounded_claim_rate` with loop ≥ without loop; regressions listed per case |
 | Reviewer reasons recorded (S6.4, OBS-R3, 2026-11-20) | Each `draft_history` entry also records that draft's `failed_claims` — every claim its verification did not support, in memo order, as `{sentence, reason}`, with the sentence cut to at most 500 characters and `reason` the verifier's reason (null when it gives none, never invented) — and its `orphan_citations`. An async job's run-store record keeps the run's `draft_history` (`RunRecord.draft_history`, empty when the run recorded none); neither `GET /jobs/{job_id}` nor `GET /jobs` returns it. Stored sentences are model output over untrusted evidence: data, never instructions |
 | Snapshot lineage in response | `snapshot_hash` and `evidence_as_of` present and stable across two replays of the same release |
@@ -348,6 +357,15 @@ S7.2 rows (moved out of S7.1 by owner decision 2026-11-22):
 | Rate limit | 11th request in 60 s from one key → 429 |
 | Idempotency | Same `Idempotency-Key` twice on `/analyze/async` → same `job_id` |
 
+Injection and supply-chain rows (S7.13, S7.14; 2026-12-31):
+
+| Case | Expected behavior |
+| --- | --- |
+| Caller-supplied company name (S7.13) | The name in the prompt is resolved from the ticker on the server; text sent in `company_name` never reaches a prompt |
+| Live attack set (S7.13, L) | Each draft tier runs the declared attack set (instructions in news, false facts, delimiter tricks); the success rate is recorded and stays within the threshold declared before the run |
+| Single-source news claim (S7.13) | A material claim supported by one news source names that source in the sentence |
+| Merge checks (S7.14) | A seeded vulnerable dependency, leaked secret, vulnerable image and failing frontend check each fail their CI job |
+
 ## 13. Evidence snapshot, replay and caching: S2-T00b, S7
 
 | Case | Expected behavior |
@@ -366,6 +384,9 @@ S7.2 rows (moved out of S7.1 by owner decision 2026-11-22):
 | Memo cache key | Same `snapshot_hash + prompt_version + model` → cached memo; any component differs → miss |
 | No cross-snapshot semantic reuse | Two snapshots for one ticker with different hashes never share a memo |
 | Cache metrics | `/metrics` exposes `cache_hits_total{cache=...}` and `cache_misses_total{cache=...}` |
+| Citation provenance (S6.8, ADR-0020) | A filing citation in the API response carries `chunk_id`, accession number, section and source URL, equal to those of the retrieved chunk |
+| Snapshot stored before drafting (S6.8) | The evidence behind `snapshot_hash` is readable by hash before the first model call; storing the same evidence again changes nothing |
+| Stored run re-grades (S6.8) | A finished live-shaped run, re-graded from its stored snapshot with the same verifier, gives the same verdict for every claim |
 
 ## 14. Eval registry and CI regression gate: S6
 
@@ -395,6 +416,10 @@ S7.2 rows (moved out of S7.1 by owner decision 2026-11-22):
 | Faithfulness baseline (S6.5) | `python -m evaluation.answer_quality score --baseline <run_id> --out-dir <dir>` refuses, like the regression gate, a missing, unknown, candidate, live, non-token or draftless baseline (exit 1, nothing written, before any judge call). It scores every cited claim (a verifier claim with at least one citation) of every recorded run and writes a result under `evaluation/answer_quality_res/` carrying the lineage keys (`model` the judge model, `temperature` null for the Foundry tier, `prompt_version`, `evidence_release` and `snapshot_hash` from the baseline's registry record, `fixture_version` the first 16 hex of the sha256 of the baseline's result file), the baseline run id, `effort`, and per run (ticker, repeat) the cited-claim count, supported count, `faithful_claim_rate` (supported ÷ cited), per-claim `{claim_id, score, supported, reason}` and `errors`; plus the mean and sample stdev of `faithful_claim_rate` over runs. With no errored claim it writes exactly one registry record (`classification` `candidate`, `metrics` the mean and stdev, `result_path` naming the result); with any errored claim the rates are null, no registry record is written, and it exits 1 |
 | Faithfulness quotable (S6.5 Result, Gate D) | The baseline `faithful_claim_rate` is quoted (README, Gate D) only beside two committed validation files from independent `validate` runs on the same 60 claims, each `validated` true and both κ shown; otherwise it is recorded as an unvalidated candidate and Gate D waits for the S6.3 fresh-sample re-measure (`tasks/s6-decisions.md` #57, #63) |
 | Single-axis record | Registry record stores the `git diff --stat` axis set; multi-axis runs are flagged `invalid` |
+| Mutations change one thing (S6.9, ADR-0020) | Another company's filings, a flipped direction and an altered figure each change only that part of the memo or registry |
+| Mutation report (S6.9) | The report gives the acceptance rate per mutation and the false-rejection rate on the owner-labelled claims, with lineage; the same input gives the same report |
+| Mutation gate (S6.11) | CI fails when a rate misses the threshold the owner confirmed |
+| Evidence selection comparison (S6.12, Q) | Retrieved chunks and whole sections are compared pairwise on one release, model, temperature and prompt; tokens, cost and latency are recorded per arm |
 
 ## 15. Agent-tooling hooks: SPEC §14, S2-T00a
 
@@ -485,6 +510,8 @@ Traces to SPEC "Run telemetry contract — 2026-10-07" (`GET /jobs`).
 | Nothing of mine survives | When none of the browser's runs exist (or it has none): an `admin` is shown the server's available runs, marked as not the viewer's own; a guest is shown sample data, because a guest's `GET /jobs` returns only that guest's runs (ADR-0010 amendment; owner decision 2026-11-23, S7.2) |
 | Nothing exists anywhere | No available runs → sample data, never an error |
 | Run store persistence | Compose mounts a named volume at the run-store directory |
+| Damaged run file (FIX-1, 2026-12-31) | An unreadable run file is kept aside and reported; it is never replaced by an empty store, and later writes do not touch the kept file |
+| Restart with an open job (FIX-1) | A job left pending or running by an earlier process is `failed` after startup and no longer counts against the guest's one-live-job limit |
 
 ## 20. Cloud deployment contracts (S7 local seams, S10; ADR-0006, ADR-0009 amendment, ADR-0010 to ADR-0015)
 
@@ -504,21 +531,21 @@ Traces to SPEC v1.4 §§3, 4, 11.1 (Gate E), 11.3 and the listed ADRs. Cases mar
 | Cache bypass (*local*) | With cache reads and writes failing, jobs complete cold and quotas still hold |
 | Customer isolation (*local*) | A caller cannot read, stream, cancel or reuse an idempotency key of another customer's job; `analyst` sees only own runs in `GET /jobs`; `admin` sees all. S7.2 covers the routes that exist (job read, `GET /jobs`, idempotency keys); runs stored before S7.2 carry no customer and are visible to `admin` only. The stream and cancel routes must meet this row when S7.7 builds them (owner decision 2026-11-23) |
 | Issuer allowlist (*local*) | Tokens from an issuer outside the allowlist, with a wrong audience or expired, are refused; the browser never receives an access token |
-| LLM fallback (amended 2026-10-17) | With the Foundry breaker forced open, a new draft attempt runs on Bedrock DeepSeek V3.2; partial drafts are never spliced; no qualified model before the deadline ends in `failed` (`provider_unavailable`) |
+| LLM fallback (amended 2026-10-17) | With Foundry unavailable, a draft attempt runs on Bedrock DeepSeek V3.2; partial drafts are never spliced; no qualified model before the deadline ends in `failed` (`provider_unavailable`) |
 | LLM fallback quality (amended 2026-10-17) | On the frozen eval set, Bedrock DeepSeek V3.2 drafts stay within the paired tolerance of Foundry DeepSeek-V4-Flash before V3.2 is trusted as the draft fallback; Claude Opus 4.6 on Bedrock stays within the paired tolerance of Opus 4.6 on Foundry before the judge fallback is trusted (judge Opus 4.6 since 2026-11-15, JUDGE-OPUS) |
 | Judge adoption (amended 2026-10-17; judge Opus 4.6 since 2026-11-15) | Claude Opus 4.6's verdicts reach Cohen's κ ≥ 0.85 against ≥ 50 owner-reviewed claims before any Opus 4.6 score is cited as the SPEC §11.2 judge (ADR-0009 amendments 2026-10-17, 2026-11-15) |
 | Embedding parity | A fixed 200-chunk sample embedded at 1024 dimensions on Bedrock and Foundry reaches cosine ≥ 0.999 for every pair; below threshold the Foundry fallback stays off |
 | Embedding degradation | With both embedding hosts unavailable and an exact-cache miss, retrieval runs sparse-only and the run is `degraded` with `reduced_retrieval` |
 | Index promotion | A release whose point count, filter smoke tests or deletion check fails is never promoted; the active alias still serves the previous release; rollback is one alias update |
-| Ingestion DAG | A failed task retries alone; the EDGAR limiter never exceeds 8 requests/second across concurrent tasks; the same YAML runs locally through dag-factory |
+| Ingestion job (amended 2026-12-31, ADR-0021) | The scheduled container runs the `dataops` steps in order and stops at the first failure with the active alias unchanged; running it again is safe; the EDGAR limiter never exceeds 8 requests/second |
 | Budget kill switch | Setting the admission flag (as the Budgets action does) refuses new jobs with a typed 503 while running jobs finish |
 | Deploy gate | A release that regresses `grounded_claim_rate` or `citation_coverage` beyond tolerance on frozen evidence is blocked before deployment |
 | Teardown | `terraform destroy` from a clean checkout leaves only the evidence bucket and its locked releases; a second `apply` recreates a working stack |
 | OpenSearch store contract (*local*) | `OpenSearchVectorStore` passes the shared `RetrievalStore` contract suite against a local OpenSearch container; no client object escapes the retrieval boundary (ADR-0014) |
-| Awake cap (*local*) | With today's ledger at the cap, a job needing retrieval is refused with 429, `Retry-After` at the next UTC day and reason `search_awake_cap`; an exact memo-cache hit is still served; admitted jobs finish |
+| Awake cap (*local*, S10-T09 since 2026-12-31) | With today's ledger at the cap, a job needing retrieval is refused with 429, `Retry-After` at the next UTC day and reason `search_awake_cap`; an exact memo-cache hit is still served; admitted jobs finish |
 | Guest access (*local*) | A Turnstile-verified visitor gets a guest session; a guest token cannot read, stream or cancel another guest's job and is refused on admin routes; a token from an issuer outside the allowlist is refused |
-| Guest quotas (*local*) | The second live job in one guest session, the fourth from one IP hash in a UTC day and the 21st across all guests are refused with 429 and `Retry-After` (the next UTC midnight for the daily caps); example-memo replays still succeed (that clause is tested in S7.9 with the memo cache); a guest token without an `ip_hash` claim (the salted IP hash the BFF signs in) is refused with 401 |
-| Warm-up (*local*, S7.9: built with the wake ledger, owner decision 2026-11-23) | `POST /warm` extends the wake ledger, is refused once the cap or the IP warm-up quota is reached, and never starts a job |
+| Guest quotas (*local*) | The second live job in one guest session, the fourth from one IP hash in a UTC day and the 21st across all guests are refused with 429 and `Retry-After` (the next UTC midnight for the daily caps); example-memo replays still succeed (that clause is tested in S8.2 with stored example memos, 2026-12-31); a guest token without an `ip_hash` claim (the salted IP hash the BFF signs in) is refused with 401 |
+| Warm-up (*local*, S10-T10 since 2026-12-31; was S7.9) | `POST /warm` extends the wake ledger, is refused once the cap or the IP warm-up quota is reached, and never starts a job |
 | Stream segment (*local*) | An event stream ends after 5 minutes or on client disconnect; reconnecting with `Last-Event-ID` resumes without loss or duplicates |
 | Signed edge | A request to the function URL without a valid SigV4 signature is refused before the function runs; the Worker's CPU time per request stays under 10 ms |
 | Concurrency ceiling | With the worker at its reserved concurrency, extra jobs wait in the queue and complete later; none fail for throttling |
@@ -555,168 +582,53 @@ Observed through the retrieval boundary (`get_embeddings`, the `RetrievalStore` 
 
 ---
 
-## 22. Agent topology, execution memory and crash resume (ADR-0017; S6.4, S7.3–S7.8, S7.10, S7.12, S10-T11)
+## 22. Durable jobs and whole-run retry (ADR-0021; S7.7, S7.12, S10-T11)
 
-Traces to SPEC §§8.5–8.9 and ADR-0017 §6, whose fifteen failure scenarios are normative (column **Sc.**). Unless marked otherwise, cases run on a frozen evidence release with provider stand-ins, so a memo is reproducible and its hash comparable. Crashes are injected with `FAIL_AT=<agent>.<node>:<pre|post>-effect`: `pre` stops the process before the node's external call, `post` after the call returns and before the next checkpoint. "Same memo" means the memo text, citation registry and `snapshot_hash` are byte-identical to an uninterrupted run of the same release, model and prompt.
+Replaced 2026-12-31. Until then this section held the ADR-0017 cases (three agents, checkpoints, effect journal, envelopes); they are in git history at `96cfba1`. Extends the acceptance, fenced commit, lease, late worker and outbox rows of §20. Cases run on a frozen evidence release with provider stand-ins.
 
-### 22.1 Topology and handoff envelopes (S7.6)
+### 22.1 Retry (S7.7)
 
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Three agents | U | — | The compiled graph exposes exactly three agent subgraphs (Researcher, Analyst, Reviewer) and the node sets of SPEC §8.6; no node belongs to two agents |
-| Envelope before next agent | I | 10 | For each handoff (R→A, A→V, V→A), the envelope is readable from T2 before the receiving agent's first node starts |
-| Envelope schema | U | — | An envelope missing a required field, with an unknown agent, `revision` > 2, or `failed_claim_ids` on a handoff other than V→A is rejected before it is written |
-| References, not payloads | U | 12 | Envelopes and checkpointed state contain `snapshot_hash`, chunk ids and `payload_ref` but no filing text, news body or draft text; the largest checkpoint for a 10-K run stays under 64 KB |
-| Topology is quality-neutral | Q | — | On the frozen eval set with the same model, prompts and temperature, the three-agent graph stays within the SPEC §11.2 tolerance of the single graph on `grounded_claim_rate` and `citation_coverage`; topology is the only changed axis |
+| Case | Layer | Expected behavior |
+| --- | --- | --- |
+| Killed after the snapshot | F | The next attempt starts at drafting, makes no news, quote, filing or sentiment call, and finishes with the same `snapshot_hash` |
+| Killed before the snapshot | F | The next attempt collects the evidence again and finishes |
+| Lease renewal | I | A run longer than one lease period keeps its claim while its worker is alive; no second attempt starts |
+| Three attempts | F | After the third lost attempt the job is `failed`, and a late write from any attempt changes nothing |
+| Snapshot is fenced | C | A snapshot reference written with a stale `attempt` is refused on every `RunStore` adapter |
+| Temporary error | U | 429, 5xx and timeouts are retried with backoff inside the call and never past the run deadline |
+| Permanent error | U | An absent 10-K or an invalid filing gives its typed outcome after one call |
+| Model per attempt | I | The run record names the model of each attempt; a run whose drafts came from more than one model is refused as `approved` |
+| Sentiment in the worker (from S7.11) | I | Sentiment runs in the worker; `GET /health` answers within 200 ms meanwhile |
 
-### 22.2 Checkpoints and resume (S7.3)
+### 22.2 Kept from ADR-0017
 
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Resume at the failed agent | F | 2 | For every agent and node, `FAIL_AT=<agent>.<node>:pre-effect` followed by a new attempt finishes with the same memo; nodes that completed before the crash are not executed again (observed through the node-execution counter) |
-| Finished siblings kept | F | 1 | `retrieve_filings` fails after `research_news` and `fetch_stock` finished in the same super-step: the resumed attempt runs only `retrieve_filings`; the other two report one execution each |
-| One retry policy per node | U | 1 | A node raising a transient error is retried within the node with jittered exponential backoff up to its bound; the other agents' nodes are not re-run |
-| Thread identity | U | — | The checkpointer is called with `thread_id = job_id`; two jobs never read each other's checkpoints |
-| Durable before continuing | F | 10 | With the checkpoint store failing on the A→V handoff, the attempt retries once, then aborts without calling the verifier; the job is redelivered and resumes at the handoff |
-| Uninterrupted run unchanged | E2E | — | With checkpointing on and no fault injected, the memo equals the memo produced with checkpointing off; added wall-time per run is under 0.5 s on the stand-in store |
-| TTL | I | 14 | Every checkpoint, journal entry and envelope is written with an expiry 14 days after the job's creation |
+| Case | Layer | Expected behavior |
+| --- | --- | --- |
+| Memo is never evidence | U | No retrieval or snapshot path can return a stored memo as an `EvidencePacket` |
+| Verified-only cache writes (with S7.9, deferred) | I | A memo that fails verification is never written to a shared cache |
 
-### 22.3 Effect journal and evidence pinning (S7.4)
+### 22.3 Run observability (S7.12)
 
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| No double billing | F | 3 | `FAIL_AT=analyst.draft_memo:post-effect`, then resume: the draft provider stand-in records exactly one call; same memo |
-| Every effect journaled | F | 3 | For each node with an external call (news, quote, retrieval, embedding, sentiment, draft, verify, revise), a `post-effect` crash and resume records zero duplicate calls |
-| Key covers inputs | U | — | Changing any one of `node`, `model_id`, generation parameters, `prompt_version`, the rendered prompt or `snapshot_hash` produces a different journal key; identical inputs produce the same key |
-| Partial stream discarded | F | 4 | A crash during a streamed draft leaves no journal entry; the resume issues the call again, `duplicate_provider_calls_total{reason="partial_stream"}` rises by one, and no partial text appears in any event or response |
-| Pinned evidence after the quote TTL | F | 6 | A resume 10 minutes after `freeze_snapshot` (clock advanced) makes no news, quote or retrieval call and uses the same `snapshot_hash` |
-| Journal is per run | U | — | A journal entry from another `run_id` is never returned, even with an otherwise identical key input |
+| Case | Layer | Expected behavior |
+| --- | --- | --- |
+| Real outcome | I | One run of each terminal status raises the run counter under that status; `degraded` and `evidence_missing` are never counted as success |
+| Cost and quality | I | Tokens, cost, provider fallback, claim results, attempts and queue age appear in `/metrics`; no metric has a `ticker` label |
+| One run, one id | I | Every log line and span of a run carries its `run_id`, across the API and the worker and across attempts |
+| Alert fires | I | A seeded failure of each alert rule raises that alert |
+| Log values (FIX-2) | U | No logger call leaves a `%` placeholder unfilled; the verification line shows its values |
 
-### 22.4 Fencing and zombie attempts (S7.3 local, S7.8 DynamoDB)
+### 22.4 Deployed retry drill (S10-T11)
 
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Stale checkpoint refused | C | 5 | With the job at `attempt = 2`, a checkpoint, pending-write, journal or envelope write carrying `attempt = 1` fails and changes nothing; the same suite runs against the SQLite and DynamoDB adapters |
-| No forked history | F | 5 | Pause attempt 1 inside `analyst.draft_memo`, let attempt 2 claim and finish, then unpause attempt 1: its checkpoint writes and result commit are refused, the stored checkpoint history is a single chain, and the result is attempt 2's |
-| Atomic fence (DynamoDB) | I | 5 | Against DynamoDB Local, each checkpoint write is one `TransactWriteItems` with a `ConditionCheck` on the job's `attempt`; bumping `attempt` between read and write makes the transaction fail with no partial item |
-| DLQ fences out the last attempt | I | 9 | After the third receive the DLQ handler writes `failed` and bumps `attempt`; a late write from any earlier attempt is refused |
-
-### 22.5 Error taxonomy (S7.5)
-
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Classification | U | — | 429, 5xx, timeouts and connection resets classify as `Transient`; a parser failure on one filing, a schema-invalid draft after one repair and an absent 10-K as `Deterministic`; an exhausted retry budget, a passed deadline and a checkpoint store down after retry as `Fatal` |
-| Deterministic is not retried | U | 9 | A `Deterministic` error produces its typed outcome (`evidence_missing`, `degraded` or a typed `failed` reason) after exactly one call |
-| Retry bounded by deadline | U | 14 | Backoff never schedules a retry past the run deadline; the run ends `failed` (`deadline_exceeded`) |
-| Non-critical source exhausted | E2E | 1 | News retries exhausted with stock and filings present → memo produced, status `degraded`, `missing` names news |
-
-### 22.6 Model pinning and versioning (S7.10, S7.3)
-
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Model pinned per run | F | 8 | A resume uses the model recorded in T2 for the run, not the first tier of the current ladder |
-| Fallback recorded | I | 8 | With the primary breaker forced open, the new attempt runs on the fallback host; the run record names both models and `fallback=true`; the registry writer refuses to classify it `approved` |
-| Compatible resume | U | 11 | A checkpoint whose `graph_version` matches the worker resumes |
-| Incompatible checkpoint | F | 11 | A checkpoint from an incompatible `graph_version` is not resumed; the run restarts from its pinned snapshot, makes no evidence call, and the restart is counted |
-
-### 22.7 Memory tiers and T3 write policy (S7.4, S7.9)
-
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Verified-only T3 writes | I | 15 | A memo that fails verification is never written to the memo cache; one that passes is written once, with its snapshot, prompt, model and verifier fingerprints |
-| No raw tool text in T3 | U | 15 | A news snippet containing an injection string is present in the frozen snapshot only as framed evidence, and appears in no cache entry, envelope or checkpoint as instructions |
-| Memo is never evidence | U | 15 | No retrieval or snapshot path can return a stored memo as an `EvidencePacket` |
-| Single-flight across agents | I | 13 | N concurrent jobs with the same snapshot produce one Analyst generation; every job links the same artifact hash (complements §20 Single-flight) |
-
-### 22.8 Execution observability (S7.12)
-
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Resume metrics | I | 2, 3 | After one injected crash and resume, `/metrics` shows `runs_resumed_total` +1, `nodes_reexecuted_per_resume` observed once, `journal_hits_on_resume_total` ≥ 1 for a `post-effect` crash, `duplicate_provider_calls_total` unchanged |
-| Stale writes counted | I | 5 | The zombie case in §22.4 raises `stale_writes_rejected_total{kind="checkpoint"}` and `{kind="commit"}` |
-| Revision metrics | U | 7 | `revisions_per_run` records 0, 1 or 2; a non-converged run raises `review_not_converged_total` |
-| Trace continuity | I | 2 | The resumed attempt's spans join the original trace with `attempt` as an attribute; agent spans are named `researcher`, `analyst`, `reviewer` |
-
-### 22.9 Deployed resume drill (S10-T11)
-
-| Case | Layer | Sc. | Expected behavior |
-| --- | --- | --- | --- |
-| Lambda timeout mid-agent | L | 2 | With the worker timeout lowered for the drill and the Analyst delayed past it, SQS redelivers after the visibility timeout; attempt 2 resumes at the Analyst and the job ends in the same terminal status as an undisturbed run; cost of both attempts recorded |
-| Zombie in the cloud | L | 5 | Two invocations of one job (forced duplicate delivery) produce one committed result and a single checkpoint chain in DynamoDB |
+| Case | Layer | Expected behavior |
+| --- | --- | --- |
+| Worker killed in the cloud | L | A worker stopped after the snapshot is stored finishes on a second attempt without an evidence call; the cost of both attempts is recorded |
+| Duplicate delivery | L | Two deliveries of one job commit one result |
 
 ---
 
-## 23. Agent architecture revision: S11 (ADR-0018, proposed 2026-11-01, renumbered from "ADR-0016" on 2026-11-02; SPEC v1.5 §§3.z, 8.1a, 11.1 Gate F, 11.3)
+## 23. Agent architecture revision: S11 (retired)
 
-Traces to SPEC v1.5 and `docs/agent-architecture.md`; extends §22 (ADR-0017), which governs where the two overlap. The episodic-memory rows of §23.2 are conditional on an owner reversal of ADR-0017 §1 and are not built otherwise; the issuer-profile, replay-pinning and memory-outage rows stand on their own. Observed through the supervisor's public run surface (`run_agent`, the API routes, `/metrics`, the release manifest) with faithful fakes at the tool gateway, memory store and provider boundaries; no network, no real model. Cases are effective when ADR-0018 is accepted; until then they are the oracle the design is written against. The §23.1 "Fixed topology" and "Behavior-preserving refactor" rows compare the five-specialist graph with the ADR-0017 three-agent graph that S7.6 lands, not with the single graph at `HEAD`.
-
-### 23.1 Specialists and supervisor
-
-| Case | Expected behavior |
-| --- | --- |
-| Behavior-preserving refactor | On the frozen release, the specialist graph and ADR-0017's three-agent graph produce byte-identical citation registries and the same `snapshot_hash`; no additional model call is made |
-| Fixed topology | The supervisor runs exactly the five specialists; the only data-dependent branch is the verifier's loop; a third revision never happens |
-| Containment: tool users have no model | With the provider fake counting calls, `market`, `news` and `filings` make zero model calls; with the gateway fake counting calls, `analyst` and `verifier` make zero tool calls |
-| Sentiment inside `news` | Sentiment scores are produced without waiting for `filings`; a slow filings fake does not delay the sentiment result; outputs equal the Researcher's `analyze_sentiment` result |
-| Concurrent filing queries | Four 1 s search fakes complete the filings specialist in about 1 s, not 4 s |
-| Specialist budget | A tool fake that never returns makes the specialist end `failed(timeout)` within its wall budget; the run continues and ends with the ladder's status; the specialist's semaphore is released |
-| Tool-call cap | A specialist attempting one call beyond its cap gets `BudgetExceeded`; the extra call never reaches the gateway |
-| Degradation ladder | `market` failed → `evidence_missing`; `news` failed with sentiment enabled → `evidence_missing`; `filings` absent → `filing_not_found` and the memo's "SEC Filings: Not Available" line; `analyst` failed on every tier → `failed` (`provider_unavailable`); `verifier` not passed after two revisions → `degraded` |
-| Per-agent telemetry | `progress` entries carry `agent` and `cache` fields; `/metrics` exposes `agent_runs_total{agent,status}`, `agent_duration_seconds{agent}` and `agent_tool_calls_total{tool,outcome}` |
-| Cancellation | Cancelling a job mid-fan-out leaves no running specialist task and no held semaphore |
-
-### 23.2 Memory
-
-| Case | Expected behavior |
-| --- | --- |
-| Memory is not evidence | A fact that appears only in the MEMORY block (issuer profile, or prior-run text if episodic memory is adopted) has no citation index; a drafted claim supported only by it fails verification as uncited |
-| MEMORY block framing | The analyst prompt renders memory inside a delimited block marked context-only and possibly stale; the citation registry contains no memory entry |
-| Replay pins memory | A run's manifest records `memory_ref`; replaying it with a changed live memory store produces the same memo input and `memory_ref`; replay never calls the memory store |
-| Evaluation reads no memory | A quality-baseline run reads nothing from the memory store unless the fixture pins memory items |
-| Tenant isolation (conditional: episodic memory, ADR-0017 §1) | Episodic records written for customer A are never returned for customer B, including when both analyze the same ticker |
-| Guest lifetime (conditional: episodic memory, ADR-0017 §1) | A guest's episodic record carries a 24 h `expires_at`; an analyst's carries 90 days |
-| Write after commit (conditional: episodic memory, ADR-0017 §1) | A stale attempt whose fenced commit is refused writes no episodic record; a committed job writes exactly one, and a repeated write for the same `job_id` is a no-op |
-| Delta computed by code (conditional: episodic memory, ADR-0017 §1) | With a prior record of a different `snapshot_hash`, `AnalysisResponse.memory.delta` lists changed fields with previous and current values and a citation index for the current value; with the same `snapshot_hash` the delta is empty |
-| Issuer profile reuse | After one successful run, the next run for the ticker makes no company-name lookup query; a new accession replaces the profile |
-| Memory outage | With the memory store failing on read and write, the run completes, `guardrail_events` records `memory_unavailable`, and `memory` in the response is empty |
-| Forget (conditional: episodic memory, ADR-0017 §1) | `DELETE /memory` removes the caller's episodic records and returns the count; another customer's records are untouched; a guest token can forget only its own session |
-
-### 23.3 Tool gateway and MCP
-
-| Case | Expected behavior |
-| --- | --- |
-| Allowlist | A specialist calling a tool outside its allowlist gets a typed `ToolError(not_allowed)` and the call never reaches a server |
-| Read-only registry | A `ToolSpec` with any side effect is rejected when settings load |
-| Schema pinning | A server whose `tools/list` hash differs from the pinned hash has that tool disabled at startup with a `tool_schema_drift` event; the run degrades per the ladder |
-| Payload validation | A payload that fails the output schema is dropped as `ToolError(invalid_payload)`; no partial payload reaches a specialist |
-| Framing | Every payload reaches a specialist wrapped in the untrusted-content framing of §12; the "ignore previous instructions" case of §12 holds for an MCP payload |
-| Server-initiated requests refused | A fake server issuing a sampling or elicitation request receives a refusal and no model call occurs |
-| Breaker per server | After the configured failure count a server's breaker opens; calls fail fast with `ToolError(breaker_open)`; a half-open probe closes it after a success |
-| Tool-call log in the release | A live run's manifest lists `tool`, `schema_hash`, `args_hash` and `payload_hash` per call; a replay asserts the same list |
-| Parity behind a flag | With `news-search` on MCP and the HTTP tool side by side on 20 tickers, titles, URLs and snippets match within the TTL window (recorded, not asserted in CI) |
-| `/mcp` exposure | `analyze_ticker` without credentials → 401; over quota → 429 with `Retry-After`; errors use the typed envelope; responses carry `Cache-Control: no-store`; `memo://{job_id}` of another customer → 403 |
-
-### 23.4 Cache stages
-
-| Case | Expected behavior |
-| --- | --- |
-| Stage metrics | `/metrics` exposes `cache_events_total{stage,outcome}` for every stage C0–C9 |
-| Tool-result cache | Two identical tool calls within the TTL class make one server call; a changed `schema_hash` or args misses |
-| Verification cache | Verifying the same memo against the same registry twice runs the verifier once; a changed verifier policy fingerprint misses |
-| Prompt-prefix order | The draft prompt places the static system prompt and instructions first, the issuer profile next and the registry last; cached-token counts appear in `usage` only when the provider reports them |
-| Issuer profile cache | Served until a new accession is observed; a new accession misses and refreshes |
-| Single-flight unchanged | §20 single-flight and cache-versioning cases pass unchanged under the specialist graph |
-
-### 23.5 Gate F and drills
-
-| Case | Expected behavior |
-| --- | --- |
-| Gate F comparison | Specialist graph versus ADR-0017's three-agent graph on the frozen release, same model, temperature and prompt: `grounded_claim_rate` and `citation_coverage` within the predeclared tolerance; the comparator refuses a run where more than one axis differs |
-| Specialist kill | Killing one evidence specialist mid-fan-out ends the run in the ladder's status with the other evidence intact |
-| Schema drift drill | A drifted tool is disabled and the run degrades; nothing crashes |
-| Memory outage drill | The run completes without memory and records the event |
-| Provider 429 storm | The breaker opens, the next attempt runs on the next tier, no partial draft is spliced |
-| Identical-request burst | N identical requests produce one generation; all N results link the same artifact hash |
+Retired 2026-12-31: ADR-0018 is not adopted (ADR-0021). The cases are in git history at `96cfba1`.
 
 ---
 

@@ -1,6 +1,6 @@
 # sprint-plan.md — Sequencing & Task Ledger
 
-> **Authority:** Source-of-truth rank 3 (SPEC §0). Sprint IDs match SPEC §12 exactly. Committed sprints (S0–S4) are detailed; horizon sprints (S5–S10, plus S11 added 2026-11-01 by ADR-0018) are gated one-liners, detailed only when the predecessor gate clears.
+> **Authority:** Source-of-truth rank 3 (SPEC §0). Sprint IDs match SPEC §12 exactly. Committed sprints (S0–S4) are detailed; horizon sprints (S5–S10; S11 was cancelled 2026-12-31) are gated one-liners, detailed only when the predecessor gate clears.
 > **Task format:** Trace · Goal · Scope · Expected behavior · Tests · Verification · Done · Non-goals · Result.
 > **Discipline:** No task is marked done without recorded verification output. Run the Doc Sync Check before closing any task.
 
@@ -444,7 +444,7 @@ Exit = Gate B. (Superseded 2026-10-10: Gate B closes at S3 exit.)
 - **S9 — Portfolio polish.** README, measured results, honest limitations, benchmark report, demo, fresh-clone smoke. Unchanged.
 - **S10 — Cloud (INTEGRATION_PLAN_v2 Phases 4–5). Step 8 (remote).** ADR-0006 accepted 2026-10-08 with ADR-0010 to ADR-0013; ADR-0015 (2026-10-11) makes the demo tier scale-to-zero; SPEC §3 amended in v1.4. Starts only when the ADR-0006 entry criteria have recorded evidence. Task outline (detailed when S10 opens): S10-T01 Terraform demo tier (Lambda, DynamoDB, SQS, Cloudflare Worker), apply → smoke → destroy twice; S10-T02 deploy pipeline with the eval gate and alias shift; S10-T03 Foundry fallback and model parity (S7-AZURE-FALLBACK); S10-T04 embedding parity gate and Gate C outcome; S10-T05 MWAA Serverless ingestion DAG (monthly + admin trigger); S10-T06 guest mode, Cognito admin and RBAC; S10-T07 observability and budget kill switch; S10-T08 region-loss runbook (documentation only); S10-T09 OpenSearch Serverless store, paired retrieval comparison against the Qdrant baseline and the daily awake cap (ADR-0014, added 2026-10-11); S10-T10 edge signing and cold start: unsigned function-URL requests refused, Worker CPU < 10 ms, first-query latency with and without the warm-up recorded (ADR-0015). See `docs/cloud-deployment.md` §9. Moves to the production scale tier follow the ADR-0015 triggers (`docs/production-scale-architecture.md`); Kafka only for a stated retention or replay requirement. This replaces the earlier second-consumer trigger (review 2026-08-24), which the 2026-09-06 review found insufficient.
 - **S11 — Agent architecture revision (ADR-0018, proposed 2026-11-01, renumbered from "ADR-0016" on 2026-11-02; SPEC v1.5 §3.z; test-plan §23; `docs/agent-architecture.md`).** Opens only when the owner accepts ADR-0018, after S7.12 and Gate D; independent of S10 (it changes only the inside of the worker). It refines ADR-0017: each task is behavior-preserving until Gate F, and ADR-0017's three-agent graph stays the default behind a flag until then. Task outline: S11-T01 `SpecialistAgent` protocol and ADR-0017's Researcher split into `market`, `news` and `filings`, with the Analyst and Reviewer becoming `analyst` and `verifier` (sentiment inside `news`, concurrent filing queries; replay registries byte-identical, no new model call); S11-T02 tool gateway with in-process tools, per-specialist allowlists, budgets, C3 cache and the `tool_calls` log in the release manifest (MCP-0); S11-T03 cache stages C7–C9 with metrics; S11-T04 issuer-profile memory (M2) in T3, MEMORY block, verifier rule, replay pins `memory_ref`; episodic memory (M1), the code-computed delta and `DELETE /memory` only if the owner reverses ADR-0017 §1; S11-T05 MCP consumption behind flags (`news-search`, then the `sec-edgar` wrapper) with paired evidence-equality checks and breaker and schema-drift drills; S11-T06 `/mcp` exposure; S11-T07 Gate F paired comparison (single-axis rule) and the game days. New dependency (MCP SDK) enters at S11-T02 via `uv add` with an advisory check.
-  Reorder 2026-12-30 (on approval): cancelled, ADR-0021.
+  Reorder 2026-12-31: cancelled, ADR-0021.
 
 | Earlier item | Feature sprint(s) |
 | --- | --- |
@@ -591,7 +591,7 @@ Owner decision 2026-12-29: header = company, form, fiscal period end and the ful
 Result: ADOPTED (2026-12-30). `recall@10` 0.8883 → 0.9716, +0.0833 [+0.0379, +0.1364], 11/77/0; `section_recall@10` +0.0114 [0, +0.0341]; `pass@10` 1.0000; latency cold −0.41 s [−1.41, +0.56], warm +0.29 s [−0.80, +1.38] (owner accepted). Data 96fe159. B: live ingestion builds `header_v1`; the live index becomes `sec_filings__foundry-cohere-cohere-embed-v5-fast-1024__header-v1`; the owner re-ingests the indexed tickers. Feat B 88eb35b (red ee09d3e). Re-ingest done by the owner (2026-12-30, `replace_existing=False` into the fresh index; the `chunk` index is left in place). DONE 2026-12-30.
 
 FR.3 — Query expansion (one model call per query)
-Reorder 2026-12-30 (on approval): cancelled, ADR-0020.
+Reorder 2026-12-31: cancelled, ADR-0020.
 Feature: the query is restated in filing vocabulary before dense search.
 Scope: two declared methods, each compared to the current state on its own: `hyde` (the model writes a short 10-K-style passage that is embedded in place of the query) and `rewrite` (the model restates the query in 10-K terms). Temperature 0; the generated text is recorded in the result file and cached by (model, prompt_version, query), so a rerun replays it; the model never sees gold. App: generated once per (company, topic query) and cached with the filing result cache. At most one variant is adopted.
 Declared in retrieval-benchmark §7g before any run.
@@ -633,9 +633,9 @@ Done: new baselines committed; FR.1 compares against them. Result: DONE (2026-12
   - FR.1-FR.3 now read: baseline `rb2` `dense_rerank_15`, ceiling 0.9470, item level = the nine losses above. Cost not measured.
 ```
 
-### Evidence-first reorder (owner direction 2026-12-30; ADR-0020, ADR-0021)
+### Evidence-first reorder (owner decision 2026-12-31; ADR-0020, ADR-0021)
 
-The owner agreed on 2026-12-30 to the project review of that day. This section takes effect when the owner approves it for main, together with ADR-0020 and ADR-0021. Until then the previous order stands and no card below may open.
+The owner agreed to the project review on 2026-12-30 and approved this order, ADR-0020, ADR-0021 and the matching SPEC v1.6 and test-plan changes on 2026-12-31. FIX-1 is the next task.
 
 Why: the memo reads at most about 3,500 characters of the 10-K, and the verifier passes 14 of 15 baseline memos when it is given another company's filings (ADR-0020 Context). More retrieval tuning or execution machinery cannot be judged until both are fixed.
 
@@ -662,7 +662,7 @@ Why: the memo reads at most about 3,500 characters of the 10-K, and the verifier
 ```text
 FIX-1 — Runs survive a restart and a damaged store (bug fix)
 Feature: a restart or a damaged run file never loses finished runs or leaves a job running for ever.
-Trace: SPEC §8.5; test-plan §19 (rows to add)
+Trace: SPEC §8.5; test-plan §19
 Scope: an unreadable run file is kept aside and reported, never replaced by an empty store; jobs left pending or running by an earlier process end as failed at startup and stop counting against a guest's quota.
 Non-goals: the durable job store (S7.7).
 Tests:  U damaged file kept, finished runs readable · I restart with a running job, guest can submit again
@@ -673,7 +673,7 @@ Result: Pending.
 ```text
 FIX-2 — Log lines and README state the truth (bug fix)
 Feature: every log line shows its values, and the README describes the verifier that runs.
-Trace: SPEC §2 goals; test-plan §1 (row to add)
+Trace: SPEC §2 goals; test-plan §22.3 "Log values"
 Scope: the loguru calls that use % placeholders; the provider_policy trace field; the README verification paragraph and the latency row measured on the removed Ollama path.
 Tests:  U no logger call uses a % placeholder; the verification line carries its values
 Regression: R1 R2 R3 R5
@@ -683,7 +683,7 @@ Result: Pending.
 ```text
 S6.7 — The memo reads the evidence that is graded
 Feature: every filing topic reaches the model in full text, and the verifier grades exactly that text.
-Trace: ADR-0020 §§1, 2; test-plan §7, §11 (rows to add)
+Trace: ADR-0020 §§1, 2; test-plan §7, §11
 Scope: one rendering of the citation registry for prompt and verifier; no per-source cut; no second copy of the sources in the prompt; best chunks per topic instead of the best five overall; a token budget that logs what it leaves out.
 Non-goals: retrieval method, model, claim format.
 Tests:  U prompt text equals graded text, one source over budget, every topic with results is present · E2E memo run on stand-ins · L one NVDA and one MSFT run: sections, tokens, cost, time
@@ -694,7 +694,7 @@ Result: Pending.
 ```text
 S6.8 — A citation can be followed to its source
 Feature: a reader can go from a sentence in the memo to the chunk, filing and stored evidence behind it.
-Trace: ADR-0020 §§3, 4; SPEC §7; test-plan §13 (rows to add)
+Trace: ADR-0020 §§3, 4; SPEC §7; test-plan §13
 Scope: chunk_id, accession number, section and URL through state, registry and API; the snapshot written once by hash before the first draft; the run records snapshot, prompt version, model and code version.
 Tests:  U provenance kept end to end, snapshot written before the model call, same hash on read-back · I the API returns it · E2E a stored live-shaped run re-grades to the same result
 Regression: R1 R2 R3 R5
@@ -704,7 +704,7 @@ Result: Pending.
 ```text
 S6.9 — The verifier's discrimination is measured
 Feature: an evaluator can see how often the verifier accepts wrong evidence.
-Trace: ADR-0020 §7; test-plan §14 (rows to add)
+Trace: ADR-0020 §7; test-plan §14
 Scope: offline mutation suite over recorded memos: another company's filings, flipped direction, altered figure; report with lineage; false rejections on the 60 owner-labelled claims. Thresholds confirmed by the owner before the first run. Report only: the present verifier is expected to fail.
 Tests:  U each mutation changes only its axis; report schema and lineage · Q first report on the approved baseline
 Regression: R1 R2 R3 R5
@@ -714,7 +714,7 @@ Result: Pending.
 ```text
 S6.10 — Reported figures from XBRL
 Feature: the memo cites reported financial figures from the company's structured filing data.
-Trace: ADR-0020 §5; ADR-0004; test-plan §3, §7 (rows to add)
+Trace: ADR-0020 §5; ADR-0004; test-plan §3, §7
 Scope: company facts through edgartools as an evidence source with concept, period, unit, value and accession; a declared list of metrics; a missing fact is a gap, never an estimate; the shared EDGAR limiter.
 Tests:  U period and unit selection, restated value, missing concept · C recorded facts for AAPL, MSFT and NVDA · L one run per ticker
 Regression: R1 R2 R3 R5
@@ -724,7 +724,7 @@ Result: Pending.
 ```text
 S6.11 — Typed claims, checked by code
 Feature: a wrong figure, period or direction cannot stay in a completed memo.
-Trace: ADR-0020 §6; SPEC §8.5; test-plan §7, §11 (rows to add)
+Trace: ADR-0020 §6; SPEC §8.5; test-plan §7, §11
 Scope: the draft returns typed claims beside the text; exact check of numeric claims; a contradicted claim is revised or removed; text claims are reported as unverified until an entailment check passes the gate; the mutation suite becomes a CI gate.
 Tests:  U claim schema, value, direction, period and rounding · E2E contradicted claim revised, removed or degraded · Q mutation suite meets the thresholds, false rejections reported
 Regression: R1 R2 R3 R5
@@ -745,7 +745,7 @@ Done: Gate D recorded, or its failure recorded and the owner decides; eval-repla
 ```text
 S7.13 — Untrusted input and news cannot steer the memo (live)
 Feature: the injection success rate against the real draft model is known and bounded.
-Trace: SPEC §11.4; test-plan §12 (rows to add)
+Trace: SPEC §11.4; test-plan §12
 Scope: the company name comes from the ticker, on the server, never from the request into the prompt; a live attack set (instructions in news, false facts, delimiter tricks) with a threshold declared before the run; material claims from a single news source are attributed in the text.
 Tests:  U a caller-supplied name never reaches the prompt; attribution · L attack set on each draft tier, success rate recorded
 Regression: R1 R2 R3 R5
@@ -755,7 +755,7 @@ Result: Pending.
 ```text
 S7.14 — Supply chain and frontend checks in CI
 Feature: a vulnerable dependency, a leaked secret or a broken frontend blocks the merge.
-Trace: SPEC §3 (CI and service readiness); test-plan §15 (rows to add)
+Trace: SPEC §3 (CI and service readiness); test-plan §12
 Scope: dependency audit for Python and npm, secret scan, image scan, actions pinned to commits, frontend test, type, lint and build jobs.
 Tests:  I each job fails on a seeded bad case, then passes
 Regression: R1 R2
@@ -766,7 +766,7 @@ Result: Pending.
 CLEAN-1 — Remove what nothing uses
 Feature: app/ holds only runtime code, and docs/ holds one copy of each diagram.
 Trace: SPEC §5; ADR-0021
-Scope: section_aware_search and section_intent move to evaluation/; app/llm/provider_check.py and deepseek_thinking_check.py removed; docs/updated-system-arch and the ADR-0018 diagram set removed from the tree (kept in git history); agent-architecture.md archived.
+Scope: section_aware_search and section_intent move to evaluation/; app/llm/provider_check.py and deepseek_thinking_check.py removed; docs/updated-system-arch and the ADR-0018 diagram set removed from the tree (kept in git history); agent-architecture.md archived; README links, cloud-deployment.md §§3.1, 5, 9 and production-scale-architecture.md §6.1a follow ADR-0021. The owner approves the file list first.
 Tests:  R1 unchanged before and after; R4 zero deltas
 Regression: R1 R2 R3 R4
 Result: Pending.
@@ -789,11 +789,11 @@ Result: Pending.
 | R3 Replay | Zero-network replay; two replays of `alpha-evidence:0.1.0` give the same `snapshot_hash` and citation registry | `uv run pytest -m replay` (socket guard) | Every sprint |
 | R4 Retrieval oracle | Gate A fixture against the current baseline; zero deltas unless retrieval is the sprint's axis | `uv run python evaluation/run_shared_retrieval_benchmark.py …` then `compare_retrieval_results.py --strict-case-ids` | Sprints that change retrieval, ingestion, embeddings or the store, and every gate exit |
 | R5 Answer quality | `eval-replay` gate: `grounded_claim_rate` and `citation_coverage` within 2σ of the approved baseline | CI job `eval-replay` | Every sprint from S6.2 |
-| R6 Resume matrix | `FAIL_AT` at every agent and node, `pre` and `post` effect: same memo, zero duplicate provider calls after `post` | `uv run pytest -m fault` | Every sprint from S7.3 (from S7.4 for the zero-duplicate assertion) |
+| R6 Resume matrix (retired 2026-12-31, ADR-0021) | `FAIL_AT` at every agent and node, `pre` and `post` effect: same memo, zero duplicate provider calls after `post` | `uv run pytest -m fault` | Every sprint from S7.3 (from S7.4 for the zero-duplicate assertion) |
 
 **Done, for every card:** the card's tests by layer green; applicable R-suites green; SPEC, test-plan and ADR text match the code; `Result:` names the commit, test counts by layer and suite outputs; nothing claimed that was not run. Billable applies need the owner's approval first; live (L) results record cost and are never approved baselines.
 
-**Order from 2026-12-30:** see "Evidence-first reorder" above, once approved. The order below is kept as the record it replaces.
+**Order from 2026-12-31:** see "Evidence-first reorder" above. The order below is kept as the record it replaces.
 
 **Order.** Linear: VERIFY-SCALE → CM-1 … CM-7 → S5.1 … S5.3 → S6.1 … S6.5 → S7.1 … S7.12 → S8.1, S8.2 → S9.1, S9.2 → S10 entry evidence → S10-T01 … S10-T11. A sprint opens only when its predecessor has a `Result:`; reordering needs an owner decision recorded here. S11 (ADR-0018, proposed) sits outside this order until the owner accepts ADR-0018; it cannot open before S7.12 and Gate D.
 
@@ -1055,7 +1055,7 @@ Result: DONE (2026-11-23), branch `task/s7-2`. (a) API identity f3500ac: issuer 
 
 ```text
 S7.3 — Durable checkpoints and crash resume
-Reorder 2026-12-30 (on approval): cancelled, ADR-0021.
+Reorder 2026-12-31: cancelled, ADR-0021.
 Feature: a crashed run resumes at the agent that failed, from its last checkpoint, instead of starting over.
 Trace: SPEC §8.8, §12 G14; ADR-0017 §§3–5; test-plan §22.2, §22.4 "Stale checkpoint refused" (SQLite), §22.6 graph_version rows
 Scope: FencedCheckpointer over the SQLite saver; thread_id = job_id; durability="sync"; graph_version on every checkpoint; local job record with attempt; FAIL_AT harness and the `fault` pytest marker.
@@ -1067,7 +1067,7 @@ Done: §22.2 green. Result: Pending.
 
 ```text
 S7.4 — Effect journal and evidence pinning
-Reorder 2026-12-30 (on approval): cancelled, ADR-0021.
+Reorder 2026-12-31: cancelled, ADR-0021.
 Feature: a resumed agent never repeats a completed model or tool call, and never re-fetches evidence.
 Trace: SPEC §8.7, §8.8; ADR-0017 §§3–4, scenarios 3, 4, 6; test-plan §22.3, §22.7 rows 2–3
 Scope: EffectJournal (SQLite) with the ADR-0017 key; every external call routed through memoize; partial streams discarded; snapshot read by hash on resume.
@@ -1078,7 +1078,7 @@ Done: §22.3 green; R6 asserts zero duplicates from here on. Result: Pending.
 
 ```text
 S7.5 — Error taxonomy and node retry policies
-Reorder 2026-12-30 (on approval): cancelled, ADR-0021; the two error classes move into S7.7.
+Reorder 2026-12-31: cancelled, ADR-0021; the two error classes move into S7.7.
 Feature: each failure is retried, turned into a typed outcome or ends the attempt, by class.
 Trace: SPEC §8.8; ADR-0017 §5; test-plan §22.5
 Tests:  U classification table, deterministic not retried, retry bounded by deadline · E2E non-critical source exhausted → degraded · F checkpoint store down → abort and redeliver
@@ -1088,7 +1088,7 @@ Result: Pending.
 
 ```text
 S7.6 — Researcher / Analyst / Reviewer agents with handoff envelopes
-Reorder 2026-12-30 (on approval): cancelled, ADR-0021.
+Reorder 2026-12-31: cancelled, ADR-0021.
 Feature: the run is three agents with their own failure domains, handing off through durable typed envelopes.
 Trace: SPEC §8.1, §8.6; ADR-0017 §2, §4; test-plan §22.1, §11 "Revision carries only failed claims"
 Scope: three subgraphs; HandoffEnvelope committed before each receiving agent; revise edge carries failed_claim_ids; progress events name the agent.
@@ -1100,7 +1100,7 @@ Done: §22.1 green; paired result within tolerance. Result: Pending.
 
 ```text
 S7.7 — Durable job execution on DynamoDB and SQS
-Reorder 2026-12-30 (on approval): adds the ADR-0021 retry: a new attempt starts from the stored snapshot, three attempts, temporary and permanent error classes, lease renewal; adds S7.11; closes G14. Extra tests: F kill the worker before and after the snapshot is stored (after: no evidence call), a late worker cannot write. R6 no longer applies.
+Reorder 2026-12-31: adds the ADR-0021 retry: a new attempt starts from the stored snapshot, three attempts, temporary and permanent error classes, lease renewal; adds S7.11; closes G14. Extra tests: F kill the worker before and after the snapshot is stored (after: no evidence call), a late worker cannot write. R6 no longer applies.
 Feature: an accepted job always reaches exactly one terminal result, even when the API or a worker dies.
 Trace: ADR-0013 (+ ADR-0015 amendment); test-plan §20 Acceptance transaction, Fenced commit, Lease expiry, Late worker, Enqueue outbox, Lazy expiry, Concurrency ceiling; §20 Customer isolation for the stream and cancel routes (from S7.2, 2026-11-23)
 Scope: RunStore protocol + DynamoDB adapter (conditional claim, attempt fence, lazy expiry); JobQueue SQS adapter fed by a Streams dispatcher; DLQ handler; worker entrypoint replacing BackgroundTasks; DynamoDB Local and ElasticMQ in compose.
@@ -1111,7 +1111,7 @@ Result: Pending.
 
 ```text
 S7.8 — Execution memory on DynamoDB (fenced checkpointer, journal, envelopes)
-Reorder 2026-12-30 (on approval): cancelled, ADR-0021.
+Reorder 2026-12-31: cancelled, ADR-0021.
 Feature: T2 runs on DynamoDB with the same guarantees as locally, including zombie safety.
 Trace: SPEC §8.8, §12 G15; ADR-0017 §4; test-plan §22.4
 Scope: FencedCheckpointer over DynamoDBSaver (TransactWriteItems + ConditionCheck); journal and envelope items with 14-day TTL; S3 offload stays off the hot path.
@@ -1122,7 +1122,7 @@ Done: G15 closed. Result: Pending.
 
 ```text
 S7.9 — Caching with the T3 write policy
-Reorder 2026-12-30 (on approval): deferred, see its trigger in "Evidence-first reorder".
+Reorder 2026-12-31: deferred, see its trigger in "Evidence-first reorder".
 Feature: repeated work is served from versioned caches, and only verified artifacts enter long-term memory.
 Trace: SPEC §11.3; ADR-0013 D08; ADR-0017 §1; test-plan §13 cache rows, §20 Cache versioning, Single-flight, Cache bypass, Awake cap, Warm-up (from S7.2, 2026-11-23), Guest quotas example-memo clause, §22.7
 Tests:  U key composition per cache · I hit/miss counters, single-flight, verified-only writes, cache failure runs cold · F crash between generation and cache write leaves no partial entry
@@ -1132,7 +1132,7 @@ Result: Pending.
 
 ```text
 S7.10 — Provider circuit breaker and per-run model pinning
-Reorder 2026-12-30 (on approval): deferred, see its trigger in "Evidence-first reorder".
+Reorder 2026-12-31: deferred, see its trigger in "Evidence-first reorder".
 Feature: a failing provider is isolated without mixing models inside one run.
 Trace: ADR-0009; ADR-0017 §5; test-plan §20 LLM fallback, §22.6 pinning rows
 Tests:  U breaker state machine · I breaker open → new attempt on the fallback host, lineage records both models, run not approvable · F resume uses the pinned model
@@ -1142,7 +1142,7 @@ Result: Pending.
 
 ```text
 S7.11 — Sentiment off the API event loop in the worker
-Reorder 2026-12-30 (on approval): merged into S7.7.
+Reorder 2026-12-31: merged into S7.7.
 Feature: sentiment never blocks request handling, in the form CM-6b decided (hosted model, or ONNX FinBERT in the worker per D13).
 Trace: SPEC §8.2; cloud-deployment D13; test-plan §10
 Tests:  P event loop not blocked · Q label parity recorded · U adapter
@@ -1152,7 +1152,7 @@ Result: Pending.
 
 ```text
 S7.12 — Execution observability
-Reorder 2026-12-30 (on approval): rescoped. Feature: an operator sees each run's real outcome, cost and cause, and is alerted when it goes wrong. Scope: terminal status (completed, degraded, evidence_missing, failed), tokens, cost, provider fallback, claim results, queue age and attempts as metrics; no ticker label; run_id on every log line; OpenTelemetry traces across API and worker; alert rules with runbook links. Tests: U metric names and labels · I one run of each status · I an alert fires on a seeded failure. Replaces the lines below.
+Reorder 2026-12-31: rescoped. Feature: an operator sees each run's real outcome, cost and cause, and is alerted when it goes wrong. Scope: terminal status (completed, degraded, evidence_missing, failed), tokens, cost, provider fallback, claim results, queue age and attempts as metrics; no ticker label; run_id on every log line; OpenTelemetry traces across API and worker; alert rules with runbook links. Tests: U metric names and labels · I one run of each status · I an alert fires on a seeded failure. Replaces the lines below.
 Feature: an operator can see a resumed run end to end and what each resume cost.
 Trace: ADR-0017 §7; test-plan §22.8
 Tests:  I every §22.8 row · U metric names and labels
@@ -1206,7 +1206,7 @@ Entry criteria and the task outline live in `docs/cloud-deployment.md` §9. Each
 
 ```text
 S10-T11 — Deployed resume drill
-Reorder 2026-12-30 (on approval): becomes the retry drill: a worker killed after the snapshot is stored finishes on a second attempt with no evidence call, and a duplicate delivery commits once. Replaces the lines below.
+Reorder 2026-12-31: becomes the retry drill: a worker killed after the snapshot is stored finishes on a second attempt with no evidence call, and a duplicate delivery commits once. Replaces the lines below.
 Feature: the deployed demo tier resumes a crashed run at the failed agent and stays zombie-safe.
 Trace: ADR-0017; test-plan §22.9
 Depends on: S10-T01, S7.8

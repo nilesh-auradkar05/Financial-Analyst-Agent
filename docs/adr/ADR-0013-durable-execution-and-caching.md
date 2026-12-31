@@ -1,7 +1,7 @@
 # ADR-0013 — Durable execution, queue graduation and caching
 
 **Status:** Accepted (2026-10-08) by owner decisions D06, D07, D08 and D13. **Amended 2026-10-11 by ADR-0015:** the contracts in this record (acceptance transaction, fencing, event replay, versioned cache keys, exact query-embedding reuse, single-flight) are unchanged, but the demo tier realizes them on DynamoDB, SQS and DynamoDB TTL items instead of Aurora, a Postgres queue and Valkey (see the amendment at the end). The Aurora / Valkey realization below is retained as the production scale tier. Built locally in S7; deployed in S10.
-**Amendment proposed 2026-12-30 (ADR-0021):** no LangGraph checkpointer; a retry restarts the run from its stored snapshot. Acceptance and fenced commit are unchanged.
+**Amended 2026-12-31 (ADR-0021):** no LangGraph checkpointer; a retry restarts the run from its stored snapshot. Acceptance and fenced commit are unchanged.
 **Date:** 2026-10-08
 **Related:** SPEC §§2.1, 5, 7, 8, 11.3; sprint-plan S7(c)–(e); ADR-0006; ADR-0007 (superseded in part); ADR-0010; ADR-0011; ADR-0015; `docs/production-scale-architecture.md`; production review findings 2, 4, 5, 6, 7.
 
