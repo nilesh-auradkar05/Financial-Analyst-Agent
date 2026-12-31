@@ -1,6 +1,7 @@
 # ADR-0017 — Agent topology and three-tier execution memory
 
 **Status:** Accepted (2026-10-31) by owner decision. Implementation pending: sprints S7.3 to S7.8, S7.10 and S7.12 in `docs/sprint-plan.md`, deployed drill S10-T11; the bounded revise loop it relies on is implemented and tested locally and lands as S6.4.
+**Superseded in part (2026-12-31)** by ADR-0021. The revise loop, the T3 write rule and "a memo is never evidence" stay; the agent split, checkpoints, journal and envelopes are not built.
 **Date:** 2026-10-31 (recorded 2026-11-01)
 **Amends:** SPEC §§1, 2, 3, 5, 8, 11.3 and 12 (v1.5); ADR-0013 (the checkpointer must be fenced; see Decision §4); ADR-0015 (a worker crash resumes at the failed agent, not at the start of the run).
 **Related:** ADR-0005 (evidence releases), ADR-0009 (provider ladder), ADR-0013 (acceptance, fencing, caches), ADR-0015 (demo tier), test-plan §22, `docs/cloud-deployment.md` D20, `docs/production-scale-architecture.md` §§2, 6.5, 7.4.
