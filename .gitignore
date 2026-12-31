@@ -247,12 +247,14 @@ test_image/
 aws-user-policies/
 aws-user-policies/
 .claude/commands
+.claude/skills
 .claude/launch.json
 .claude/loop.md
 .claude/output-styles
 .claude/routines
 ./claude/scheduled_tasks.json
 .claude/workflows
+.agents/skills
 .gitmodules
 .idea
 .mcp.json
@@ -270,6 +272,8 @@ Alpha-Financial-Analyst.zip
 
 # graphify knowledge-graph output (regenerable via /graphify)
 graphify-out/
+docs/outdated
+evaluation/archive
 .github/copilot-instructions.md
 
 
